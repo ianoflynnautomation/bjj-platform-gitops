@@ -22,3 +22,16 @@ spec:
         env:
           RATE_LIMIT_PERMIT_LIMIT: "30"
           RATE_LIMIT_WINDOW_SECONDS: "10"
+          BJJEIRE_ORGANISATION_SLUG: bjjeire
+          BJJEIRE_ORGANISATION_NAME: "BJJ Éire"
+          BJJEIRE_ORGANISATION_PUBLIC_URL: "https://bjjeire.com"
+          BJJEIRE_ORGANISATION_CONTACT_EMAIL: info@bjjeire.com
+    bjj-frontend:
+      frontend:
+        env:
+          APP_API_URL: ""
+          APP_URL: https://bjjeire.com
+          APP_ORGANISATION_NAME: "BJJ Éire"
+          APP_CONTACT_EMAIL: info@bjjeire.com
+          APP_LOGO_URL: ""
+          APP_FAVICON_URL: ""
