@@ -1,0 +1,66 @@
+---
+# Scrapes the ARC controller and the runner-scale-set listener, which serve
+# metrics on :8080 because of the `metrics:` block in
+# actions-runner-system/gha-runner-scale-set-controller/app/helmrelease.yaml.
+#
+# Without this the dashboards beside it render "No data": ARC was serving the
+# metrics, but nothing in the repo was collecting them.
+#
+# A PodMonitor rather than a ServiceMonitor, and that is not a style choice.
+# Verified by rendering gha-runner-scale-set-controller 0.14.2 with metrics
+# enabled: the chart adds `containerPort: 8080 name: metrics` to the Deployment
+# and creates NO Service at all. A ServiceMonitor is accepted, shows no error,
+# and scrapes nothing.
+#
+# Cross-namespace (these pods are in actions-runner-system, this object is in
+# observability). Prometheus honours that because
+# podMonitorSelectorNilUsesHelmValues is false in the kube-prometheus-stack
+# HelmRelease.
+apiVersion: monitoring.coreos.com/v1
+kind: PodMonitor
+metadata:
+  name: actions-runner-controller
+  namespace: observability
+spec:
+  namespaceSelector:
+    matchNames:
+      - actions-runner-system
+  # Verified against the rendered 0.14.2 Deployment: the controller pod carries
+  # part-of=gha-rs-controller AND component=controller-manager. Both are matched
+  # so this cannot also pick up the listener and double-scrape it.
+  selector:
+    matchLabels:
+      app.kubernetes.io/part-of: gha-rs-controller
+      app.kubernetes.io/component: controller-manager
+  podMetricsEndpoints:
+    - port: metrics
+      path: /metrics
+      interval: 1m
+      scrapeTimeout: 30s
+---
+# The listener is created by the CONTROLLER at runtime, not by the chart, so its
+# labels cannot be confirmed by rendering the chart the way the controller's
+# were. This is ARC's documented component label, and it is the source of every
+# gha_assigned_jobs / gha_completed_jobs_total / duration series — the jobs
+# dashboard is empty without it.
+#
+# Confirm once running; a wrong selector produces no error, just no data:
+#   kubectl -n actions-runner-system get pods \
+#     -l app.kubernetes.io/component=runner-scale-set-listener
+apiVersion: monitoring.coreos.com/v1
+kind: PodMonitor
+metadata:
+  name: actions-runner-listener
+  namespace: observability
+spec:
+  namespaceSelector:
+    matchNames:
+      - actions-runner-system
+  selector:
+    matchLabels:
+      app.kubernetes.io/component: runner-scale-set-listener
+  podMetricsEndpoints:
+    - port: metrics
+      path: /metrics
+      interval: 1m
+      scrapeTimeout: 30s

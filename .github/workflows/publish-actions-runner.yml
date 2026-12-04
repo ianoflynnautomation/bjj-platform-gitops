@@ -56,7 +56,7 @@ jobs:
       id-token: write
       attestations: write
       security-events: write
-    uses: ianoflynnautomation/bjjeire-ci-templates/.github/workflows/docker-build-push.yml@v1
+    uses: ianoflynnautomation/bjj-platform-ci-templates/.github/workflows/docker-build-push.yml@v1
     with:
       image-name: actions-runner
       dockerfile: ./images/actions-runner/Dockerfile

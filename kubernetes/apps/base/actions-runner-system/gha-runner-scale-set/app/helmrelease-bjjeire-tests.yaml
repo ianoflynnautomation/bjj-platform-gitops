@@ -42,7 +42,7 @@ spec:
     nameOverride: gha-runner-scale-set-bjjeire-tests
     runnerScaleSetName: gha-runner-scale-set-tests
     githubConfigSecret: github-app-secret
-    githubConfigUrl: https://github.com/ianoflynnautomation/bjjeire-tests
+    githubConfigUrl: https://github.com/ianoflynnautomation/bjj-platform-tests
     # Manual env ops only — a couple of concurrent jobs at most.
     maxRunners: 5
     minRunners: 0

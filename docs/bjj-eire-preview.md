@@ -29,7 +29,7 @@ This stack is **not** the long-lived `bjjeire-app` release. It installs the **sa
 
 | Env kind | Trigger | Image tag | Hostname pattern | TTL default |
 |----------|---------|-----------|------------------|-------------|
-| **PR preview** | GitHub PR on `ianoflynnautomation/bjjeire` with label `deploy-preview` | `pr-<id>-<sha>` unless `inputs.imageTag` set | `pr-<id>.${ROOT_DOMAIN}` and `api-pr-<id>.${ROOT_DOMAIN}` | `2h` (`janitor/ttl`) |
+| **PR preview** | GitHub PR on `ianoflynnautomation/bjj-platform` with label `deploy-preview` | `pr-<id>-<sha>` unless `inputs.imageTag` set | `pr-<id>.${ROOT_DOMAIN}` and `api-pr-<id>.${ROOT_DOMAIN}` | `2h` (`janitor/ttl`) |
 | **SHA / main acceptance** | CI applies a Static InputProvider labeled `bjjeire.io/sha-env=true` | `inputs.imageTag` (required in practice) | `sha-….${ROOT_DOMAIN}` / `api-sha-….${ROOT_DOMAIN}` when `ns`/`ENV_ID` uses `sha-*` | InputProvider `4h` (Kyverno); namespace TTL annotation still set |
 
 Hard cap: PR provider `filter.limit: 3`. PRs beyond the limit get no environment (the provider truncates the input list); raising it raises concurrent dev-cluster load by one full app stack per env.
@@ -76,7 +76,7 @@ stg/prod overlays do **not** include `bjj-eire-preview/ks.yaml`. Copying the **d
 ### PR preview
 
 ```
-1. Label GitHub PR deploy-preview (repo ianoflynnautomation/bjjeire)
+1. Label GitHub PR deploy-preview (repo ianoflynnautomation/bjj-platform)
 2. Notification Receiver bjj-eire-prs (GitHub webhook) and/or
    Receiver bjj-eire-preview-oidc (GHA OIDC) reconcile the InputProvider + ResourceSet
    Fallback: InputProvider annotation fluxcd.controlplane.io/reconcileEvery: 1m
@@ -294,7 +294,7 @@ No cluster-wide `*` . If the ResourceSet template gains a new kind, this Cluster
 
 Terraform (dev AKS module) must populate those Key Vault secrets. Without the PAT, the ResourceSet has **no PR inputs** (SHA Static providers still work). Webhook is optional; poll interval `1m` is the fallback.
 
-PAT scope: Contents + Pull requests **read** on `ianoflynnautomation/bjjeire`.
+PAT scope: Contents + Pull requests **read** on `ianoflynnautomation/bjj-platform`.
 
 ---
 
@@ -311,7 +311,7 @@ OIDC validations:
 |-------------|--------|
 | issuer | `https://token.actions.githubusercontent.com` |
 | audience | `notification-controller` |
-| `claims.repository` | `ianoflynnautomation/bjjeire` |
+| `claims.repository` | `ianoflynnautomation/bjj-platform` |
 
 Health check on Flux Kustomization `bjj-eire-preview` includes **only** the GitHub Receiver, not the OIDC one.
 

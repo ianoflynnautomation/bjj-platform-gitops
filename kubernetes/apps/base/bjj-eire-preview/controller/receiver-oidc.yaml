@@ -10,7 +10,7 @@ spec:
     - issuerURL: https://token.actions.githubusercontent.com
       audience: notification-controller
       validations:
-        - expression: "claims.repository == 'ianoflynnautomation/bjjeire'"
+        - expression: "claims.repository == 'ianoflynnautomation/bjj-platform'"
           message: "repository not allowed"
   resources:
     - apiVersion: fluxcd.controlplane.io/v1

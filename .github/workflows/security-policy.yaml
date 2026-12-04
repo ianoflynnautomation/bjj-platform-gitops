@@ -41,12 +41,12 @@ jobs:
           persist-credentials: false
 
       - name: Setup Kustomize
-        uses: ianoflynnautomation/bjjeire-ci-templates/actions/setup-kubernetes-tools@v1
+        uses: ianoflynnautomation/bjj-platform-ci-templates/actions/setup-kubernetes-tools@v1
         with:
           kustomize-version: "5.5.0"
 
       - name: Render cluster overlays
-        uses: ianoflynnautomation/bjjeire-ci-templates/actions/kustomize-render@v1
+        uses: ianoflynnautomation/bjj-platform-ci-templates/actions/kustomize-render@v1
         with:
           paths: |
             kubernetes/apps/overlays/*
@@ -66,7 +66,7 @@ jobs:
     permissions:
       contents: read
       security-events: write
-    uses: ianoflynnautomation/bjjeire-ci-templates/.github/workflows/kubernetes-policy-scan.yml@v1
+    uses: ianoflynnautomation/bjj-platform-ci-templates/.github/workflows/kubernetes-policy-scan.yml@v1
     with:
       manifests-artifact: rendered-manifests-scan
       trivy-severity: HIGH,CRITICAL

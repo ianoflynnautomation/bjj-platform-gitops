@@ -6,10 +6,15 @@ metadata:
   namespace: bjjeire-app
 spec:
   values:
+    # Database bjjeire_<env>: the three `database` keys below (seeder, bjj-mongodb, bjj-api) must match.
     seeder:
+      mongodb:
+        database: bjjeire_stg
       dataset: "test"
     bjj-mongodb:
       mongodb:
+        config:
+          database: bjjeire_stg
         persistence:
           storageClassName: default
           size: 20Gi
@@ -21,6 +26,9 @@ spec:
             cpu: 500m
             memory: 512Mi
     bjj-api:
+      mongodb:
+        config:
+          database: bjjeire_stg
       api:
         replicaCount: 1
         env:

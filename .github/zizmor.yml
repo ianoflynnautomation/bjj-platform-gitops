@@ -3,5 +3,5 @@ rules:
   unpinned-uses:
     config:
       policies:
-        "ianoflynnautomation/bjjeire-ci-templates/*": ref-pin
+        "ianoflynnautomation/bjj-platform-ci-templates/*": ref-pin
         "*": hash-pin

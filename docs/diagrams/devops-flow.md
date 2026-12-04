@@ -35,7 +35,7 @@ graph TD
     end
 
     %% ============ 3. CI LAYER ============
-    subgraph CI_Pipeline["CI Layer - GitHub Actions, reusable workflows from bjjeire-ci-templates"]
+    subgraph CI_Pipeline["CI Layer - GitHub Actions, reusable workflows from bjj-platform-ci-templates"]
         CIAPP["App CI: build, test, semver release tag,<br/>container build and push"]
         CICHART["Chart CI: helm lint and package,<br/>release-please version bump"]
         CIGITOPS["GitOps CI: manifest-validation kustomize plus kubeconform,<br/>flux-local diff across all 3 clusters,<br/>sync-audit vs GHCR, yaml-lint, security-policy"]
@@ -316,7 +316,7 @@ Full sequence in [operations.md](../operations.md).
 
 ```mermaid
 graph LR
-    subgraph GH["GitHub - ianoflynnautomation/bjjeire"]
+    subgraph GH["GitHub - ianoflynnautomation/bjj-platform"]
         PR(["PR labelled deploy-preview"])
         MAIN(["Merge to main or SHA build"])
         GHA["GitHub Actions job"]

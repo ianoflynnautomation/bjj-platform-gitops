@@ -1,0 +1,62 @@
+---
+# ARC dashboards. Kept as real .json under dashboards/ and turned into a
+# ConfigMap by kustomize, rather than embedded as a `json: |` block like
+# grafanadashboard-acceptance-tests.yaml. The JSON stays diffable when Grafana
+# reformats it, an upstream sample can be vendored byte-for-byte and
+# checksummed, and yamllint needs no line-length exemption for 300-character
+# panel definitions.
+#
+# Both read gha_* metrics from the ARC controller and listener in the
+# actions-runner-system namespace. Those are only collected because of
+# podmonitor-arc.yaml beside this file — the `metrics:` block on the controller
+# HelmRelease makes ARC *serve* them, but nothing was scraping them.
+#
+# ── Job outcomes and durations ─────────────────────────────────────────────
+apiVersion: grafana.integreatly.org/v1beta1
+kind: GrafanaDashboard
+metadata:
+  name: arc-jobs
+  namespace: observability
+spec:
+  instanceSelector:
+    matchLabels:
+      grafana.internal/instance: grafana
+  resyncPeriod: 10m
+  folder: observability
+  configMapRef:
+    name: grafana-dashboards-arc
+    key: arc-jobs.json
+---
+# ── ARC's official autoscaling sample ──────────────────────────────────────
+# From actions/actions-runner-controller, pinned to tag
+# gha-runner-scale-set-0.14.2 — the same tag as both ocirepository.yaml files
+# under actions-runner-system, so the dashboard and the metrics it reads move
+# together. Verified: the vendored file's git blob SHA is 43f53e01a098, matching
+# upstream at that tag exactly.
+#
+# ARC publishes it as a reference with "no promises of future upgrades", which
+# is why it is pinned and vendored rather than fetched at runtime.
+#
+# It covers autoscaling and controller health only. It never reads
+# gha_completed_jobs_total, gha_started_jobs_total, job_result or job_name, so
+# it cannot report job outcomes or per-job durations — arc-jobs above does that.
+apiVersion: grafana.integreatly.org/v1beta1
+kind: GrafanaDashboard
+metadata:
+  name: arc-autoscaling
+  namespace: observability
+spec:
+  instanceSelector:
+    matchLabels:
+      grafana.internal/instance: grafana
+  resyncPeriod: 10m
+  folder: observability
+  configMapRef:
+    name: grafana-dashboards-arc
+    key: arc-autoscaling.json
+  # The upstream export uses a ${DS_PROMETHEUS} input placeholder rather than a
+  # concrete datasource. Without this mapping every panel renders
+  # "Datasource ${DS_PROMETHEUS} not found".
+  datasources:
+    - inputName: DS_PROMETHEUS
+      datasourceName: prometheus

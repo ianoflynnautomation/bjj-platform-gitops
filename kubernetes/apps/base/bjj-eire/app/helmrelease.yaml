@@ -70,7 +70,7 @@ spec:
     bjj-api:
       api:
         image:
-          repository: ghcr.io/ianoflynnautomation/bjjeire-api
+          repository: ghcr.io/ianoflynnautomation/bjj-platform-api
           tag: v0.2.0
           pullPolicy: IfNotPresent
         imagePullSecrets:
@@ -90,7 +90,7 @@ spec:
         podAnnotations:
           prometheus.io/scrape: "true"
           prometheus.io/path: "/metrics"
-          prometheus.io/port: "8080"
+          prometheus.io/port: "9464"
         podLabels:
           azure.workload.identity/use: "true"
         jvmOpts: "-XX:MaxRAMPercentage=75.0 -XX:InitialRAMPercentage=50.0"
@@ -102,10 +102,6 @@ spec:
           RATE_LIMIT_WINDOW_SECONDS: "10"
           RATE_LIMIT_REJECTION_STATUS_CODE: "429"
           READ_ONLY_MODE_ENABLED: "true"
-          FEATURE_BJJ_EVENTS: "true"
-          FEATURE_GYMS: "true"
-          FEATURE_STORES: "true"
-          FEATURE_COMPETITIONS: "true"
           OTEL_EXPORTER_OTLP_ENDPOINT: "http://opentelemetry-collector.observability.svc.cluster.local:4318"
           OTEL_EXPORTER_OTLP_PROTOCOL: "http/protobuf"
         resources:
@@ -135,7 +131,7 @@ spec:
     bjj-frontend:
       frontend:
         image:
-          repository: ghcr.io/ianoflynnautomation/bjjeire-frontend
+          repository: ghcr.io/ianoflynnautomation/bjj-platform-frontend
           tag: v0.1.21
           pullPolicy: IfNotPresent
         imagePullSecrets:
@@ -186,7 +182,7 @@ spec:
       environment: Production
       hookPolicy: "post-install"
       image:
-        repository: ghcr.io/ianoflynnautomation/bjjeire-seeder
+        repository: ghcr.io/ianoflynnautomation/bjj-platform-seeder
         tag: v0.1.11
         pullPolicy: IfNotPresent
       imagePullSecrets:
@@ -203,6 +199,6 @@ spec:
         host: bjj-mongodb
         port: 27017
         user: admin
-        database: Mongodb
+        database: bjjeire_dev
         secretName: bjj-mongodb-root-password
         secretKey: mongodb-password

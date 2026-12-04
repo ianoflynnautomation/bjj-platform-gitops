@@ -68,11 +68,11 @@ jobs:
             add "chart [${env_name}]" "${GITHUB_REPOSITORY_OWNER}/${CHART_REPO}" "$chart_tag" "$ks"
 
             if [ -f "$img" ]; then
-              add "api [${env_name}]"      "${GITHUB_REPOSITORY_OWNER}/bjjeire-api" \
+              add "api [${env_name}]"      "${GITHUB_REPOSITORY_OWNER}/bjj-platform-api" \
                   "$(yq '.spec.values.bjj-api.api.image.tag' "$img")" "$img"
-              add "frontend [${env_name}]" "${GITHUB_REPOSITORY_OWNER}/bjjeire-frontend" \
+              add "frontend [${env_name}]" "${GITHUB_REPOSITORY_OWNER}/bjj-platform-frontend" \
                   "$(yq '.spec.values.bjj-frontend.frontend.image.tag' "$img")" "$img"
-              add "seeder [${env_name}]"   "${GITHUB_REPOSITORY_OWNER}/bjjeire-seeder" \
+              add "seeder [${env_name}]"   "${GITHUB_REPOSITORY_OWNER}/bjj-platform-seeder" \
                   "$(yq '.spec.values.seeder.image.tag' "$img")" "$img"
             fi
           done
@@ -81,7 +81,7 @@ jobs:
           echo "::notice title=Sync audit::Collected $(printf '%s' "$artifacts" | jq 'length') pinned reference(s)"
 
       - name: Audit tags against GHCR
-        uses: ianoflynnautomation/bjjeire-ci-templates/actions/oci-tag-audit@v1
+        uses: ianoflynnautomation/bjj-platform-ci-templates/actions/oci-tag-audit@v1
         with:
           artifacts: ${{ steps.pins.outputs.artifacts }}
           registry: ghcr.io

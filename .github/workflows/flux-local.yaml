@@ -22,7 +22,7 @@ jobs:
     permissions:
       contents: read
       pull-requests: write
-    uses: ianoflynnautomation/bjjeire-ci-templates/.github/workflows/flux-local.yml@v1
+    uses: ianoflynnautomation/bjj-platform-ci-templates/.github/workflows/flux-local.yml@v1
     with:
       cluster-paths: >-
         ["kubernetes/clusters/aks-bjjeire-dev-sdc-01",

@@ -35,6 +35,13 @@ spec:
   dependsOn:
     - name: grafana
     - name: external-secrets-stores
+    # Added for podmonitor-arc.yaml in instance/: the PodMonitor CRD comes from
+    # the kube-prometheus-stack HelmRelease. Flux server-side dry-runs every
+    # resource in a Kustomization before applying any of them, so without this
+    # the whole instance/ apply can fail with `no matches for kind "PodMonitor"`
+    # and retry until the CRD happens to exist. That chart's Kustomization has
+    # wait: true, so depending on it means the CRD is established first.
+    - name: kube-prometheus-stack
   targetNamespace: observability
   postBuild:
     substituteFrom:

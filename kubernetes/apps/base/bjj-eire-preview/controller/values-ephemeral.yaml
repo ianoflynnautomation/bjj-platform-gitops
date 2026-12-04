@@ -1,6 +1,9 @@
 ---
 bjj-mongodb:
   mongodb:
+    # bjjeire_<env>: keep in step with bjj-api.mongodb.config.database and seeder.mongodb.database.
+    config:
+      database: bjjeire_preview
     persistence:
       enabled: false
     resources:
@@ -18,9 +21,12 @@ bjj-mongodb:
       key: mongodb-password
 
 bjj-api:
+  mongodb:
+    config:
+      database: bjjeire_preview
   api:
     image:
-      repository: ghcr.io/ianoflynnautomation/bjjeire-api
+      repository: ghcr.io/ianoflynnautomation/bjj-platform-api
       pullPolicy: IfNotPresent
     imagePullSecrets:
       - name: ghcr-pull-secret
@@ -29,17 +35,13 @@ bjj-api:
     podAnnotations:
       prometheus.io/scrape: "true"
       prometheus.io/path: "/metrics"
-      prometheus.io/port: "8080"
+      prometheus.io/port: "9464"
     env:
       RATE_LIMIT_ENABLED: "true"
       RATE_LIMIT_PERMIT_LIMIT: "500"
       RATE_LIMIT_WINDOW_SECONDS: "10"
       RATE_LIMIT_REJECTION_STATUS_CODE: "429"
       READ_ONLY_MODE_ENABLED: "false"
-      FEATURE_BJJ_EVENTS: "true"
-      FEATURE_GYMS: "true"
-      FEATURE_STORES: "true"
-      FEATURE_COMPETITIONS: "true"
       OTEL_EXPORTER_OTLP_ENDPOINT: "http://opentelemetry-collector.observability.svc.cluster.local:4318"
       OTEL_EXPORTER_OTLP_PROTOCOL: "http/protobuf"
     resources:
@@ -63,7 +65,7 @@ bjj-api:
 bjj-frontend:
   frontend:
     image:
-      repository: ghcr.io/ianoflynnautomation/bjjeire-frontend
+      repository: ghcr.io/ianoflynnautomation/bjj-platform-frontend
       pullPolicy: IfNotPresent
     imagePullSecrets:
       - name: ghcr-pull-secret
@@ -104,7 +106,7 @@ seeder:
   environment: Development
   dataset: "test"
   image:
-    repository: ghcr.io/ianoflynnautomation/bjjeire-seeder
+    repository: ghcr.io/ianoflynnautomation/bjj-platform-seeder
     pullPolicy: IfNotPresent
   imagePullSecrets:
     - name: ghcr-pull-secret
@@ -113,6 +115,6 @@ seeder:
     host: bjj-mongodb
     port: 27017
     user: admin
-    database: Mongodb
+    database: bjjeire_preview
     secretName: bjj-mongodb-root-password
     secretKey: mongodb-password

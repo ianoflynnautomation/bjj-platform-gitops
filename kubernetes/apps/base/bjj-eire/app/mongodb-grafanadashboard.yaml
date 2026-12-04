@@ -179,7 +179,7 @@ spec:
           },
           "targets": [
             {
-              "expr": "sum(mongodb_collstats_storageStats_totalSize{namespace=\"$namespace\",job=\"$job\",database=\"Mongodb\"})",
+              "expr": "sum(mongodb_collstats_storageStats_totalSize{namespace=\"$namespace\",job=\"$job\",database=~\"bjjeire_.+\"})",
               "refId": "A"
             }
           ],
@@ -323,7 +323,7 @@ spec:
           },
           "targets": [
             {
-              "expr": "mongodb_collstats_storageStats_count{namespace=\"$namespace\",job=\"$job\",database=\"Mongodb\"}",
+              "expr": "mongodb_collstats_storageStats_count{namespace=\"$namespace\",job=\"$job\",database=~\"bjjeire_.+\"}",
               "legendFormat": "{{collection}}",
               "refId": "A"
             }
@@ -351,7 +351,7 @@ spec:
           },
           "targets": [
             {
-              "expr": "mongodb_collstats_storageStats_storageSize{namespace=\"$namespace\",job=\"$job\",database=\"Mongodb\"}",
+              "expr": "mongodb_collstats_storageStats_storageSize{namespace=\"$namespace\",job=\"$job\",database=~\"bjjeire_.+\"}",
               "legendFormat": "{{collection}}",
               "refId": "A"
             }

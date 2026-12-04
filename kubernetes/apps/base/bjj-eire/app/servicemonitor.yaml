@@ -16,7 +16,7 @@ spec:
     matchNames:
       - bjjeire-app
   endpoints:
-    - port: http
+    - port: metrics
       path: /metrics
       interval: 30s
       scrapeTimeout: 10s

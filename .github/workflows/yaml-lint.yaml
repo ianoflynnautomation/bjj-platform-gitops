@@ -27,7 +27,7 @@ jobs:
     permissions:
       contents: read
       checks: write
-    uses: ianoflynnautomation/bjjeire-ci-templates/.github/workflows/lint-workflows.yml@v1
+    uses: ianoflynnautomation/bjj-platform-ci-templates/.github/workflows/lint-workflows.yml@v1
     with:
       yamllint: true
       yamllint-paths: "kubernetes/ .github/workflows/"

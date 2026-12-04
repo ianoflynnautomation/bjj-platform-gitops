@@ -26,7 +26,7 @@ jobs:
     name: Validate
     permissions:
       contents: read
-    uses: ianoflynnautomation/bjjeire-ci-templates/.github/workflows/kubernetes-manifest-validation.yml@v1
+    uses: ianoflynnautomation/bjj-platform-ci-templates/.github/workflows/kubernetes-manifest-validation.yml@v1
     with:
       overlay-paths: |
         kubernetes/apps/overlays/*

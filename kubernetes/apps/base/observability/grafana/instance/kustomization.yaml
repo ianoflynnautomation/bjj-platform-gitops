@@ -6,5 +6,23 @@ resources:
   - grafana.yaml
   - grafanadatasource.yaml
   - grafanadashboard-acceptance-tests.yaml
+  - grafanadashboards.yaml
+  - podmonitor-arc.yaml
   - servicemonitor.yaml
   - externalsecret.yaml
+
+# The ARC dashboards live as real .json files; kustomize turns them into a
+# ConfigMap that grafanadashboards.yaml references by key.
+configMapGenerator:
+  - name: grafana-dashboards-arc
+    files:
+      - dashboards/arc-autoscaling.json
+      - dashboards/arc-jobs.json
+
+generatorOptions:
+  # The GrafanaDashboard CRs reference this ConfigMap by a fixed name, and
+  # kustomize does not rewrite references inside a CRD's configMapRef — a hash
+  # suffix would leave them pointing at a ConfigMap that does not exist. The
+  # operator re-reads the ConfigMap every resyncPeriod, so edits still
+  # propagate without a new name.
+  disableNameSuffixHash: true

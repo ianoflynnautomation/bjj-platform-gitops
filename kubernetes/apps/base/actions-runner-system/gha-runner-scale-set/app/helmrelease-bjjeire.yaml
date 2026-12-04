@@ -42,7 +42,7 @@ spec:
     nameOverride: gha-runner-scale-set-bjjeire
     runnerScaleSetName: gha-runner-scale-set
     githubConfigSecret: github-app-secret
-    githubConfigUrl: https://github.com/ianoflynnautomation/bjjeire
+    githubConfigUrl: https://github.com/ianoflynnautomation/bjj-platform
     maxRunners: 4
     minRunners: 0
     controllerServiceAccount:

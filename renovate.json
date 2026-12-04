@@ -94,12 +94,12 @@
       "description": "Flux owns app image tags — never let Renovate open PRs for them",
       "matchDatasources": ["docker"],
       "matchPackageNames": [
-        "ghcr.io/ianoflynnautomation/bjjeire-api",
-        "ghcr.io/ianoflynnautomation/bjjeire-frontend",
-        "ghcr.io/ianoflynnautomation/bjjeire-seeder",
-        "ianoflynnautomation/bjjeire-api",
-        "ianoflynnautomation/bjjeire-frontend",
-        "ianoflynnautomation/bjjeire-seeder"
+        "ghcr.io/ianoflynnautomation/bjj-platform-api",
+        "ghcr.io/ianoflynnautomation/bjj-platform-frontend",
+        "ghcr.io/ianoflynnautomation/bjj-platform-seeder",
+        "ianoflynnautomation/bjj-platform-api",
+        "ianoflynnautomation/bjj-platform-frontend",
+        "ianoflynnautomation/bjj-platform-seeder"
       ],
       "enabled": false
     },
