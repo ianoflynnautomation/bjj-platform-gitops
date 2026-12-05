@@ -17,7 +17,7 @@ spec:
       "annotations": {
         "list": []
       },
-      "description": "ASP.NET Core API metrics — availability, request rate, latency, errors, process and runtime metrics",
+      "description": "API availability, request rate, latency and errors. The Organisation variable filters series that carry the tenant label.",
       "editable": true,
       "graphTooltip": 1,
       "panels": [
@@ -82,7 +82,7 @@ spec:
           },
           "targets": [
             {
-              "expr": "sum(rate(http_request_duration_seconds_count{namespace=\"$namespace\",job=\"$job\"}[5m])) or vector(0)",
+              "expr": "sum(rate(http_request_duration_seconds_count{namespace=\"$namespace\",job=\"$job\",tenant=~\"$tenant\"}[5m])) or vector(0)",
               "refId": "A"
             }
           ],
@@ -110,7 +110,7 @@ spec:
           },
           "targets": [
             {
-              "expr": "sum(rate(http_request_duration_seconds_count{namespace=\"$namespace\",job=\"$job\",code=~\"5..\"}[5m])) or vector(0)",
+              "expr": "sum(rate(http_request_duration_seconds_count{namespace=\"$namespace\",job=\"$job\",tenant=~\"$tenant\",code=~\"5..\"}[5m])) or vector(0)",
               "refId": "A"
             }
           ],
@@ -216,7 +216,7 @@ spec:
           },
           "targets": [
             {
-              "expr": "sum by (method, exported_endpoint) (rate(http_request_duration_seconds_count{namespace=\"$namespace\",job=\"$job\"}[5m]))",
+              "expr": "sum by (method, exported_endpoint) (rate(http_request_duration_seconds_count{namespace=\"$namespace\",job=\"$job\",tenant=~\"$tenant\"}[5m]))",
               "legendFormat": "{{method}} {{exported_endpoint}}",
               "refId": "A"
             }
@@ -244,17 +244,17 @@ spec:
           },
           "targets": [
             {
-              "expr": "histogram_quantile(0.50, sum by (le) (rate(http_request_duration_seconds_bucket{namespace=\"$namespace\",job=\"$job\"}[5m])))",
+              "expr": "histogram_quantile(0.50, sum by (le) (rate(http_request_duration_seconds_bucket{namespace=\"$namespace\",job=\"$job\",tenant=~\"$tenant\"}[5m])))",
               "legendFormat": "p50",
               "refId": "A"
             },
             {
-              "expr": "histogram_quantile(0.95, sum by (le) (rate(http_request_duration_seconds_bucket{namespace=\"$namespace\",job=\"$job\"}[5m])))",
+              "expr": "histogram_quantile(0.95, sum by (le) (rate(http_request_duration_seconds_bucket{namespace=\"$namespace\",job=\"$job\",tenant=~\"$tenant\"}[5m])))",
               "legendFormat": "p95",
               "refId": "B"
             },
             {
-              "expr": "histogram_quantile(0.99, sum by (le) (rate(http_request_duration_seconds_bucket{namespace=\"$namespace\",job=\"$job\"}[5m])))",
+              "expr": "histogram_quantile(0.99, sum by (le) (rate(http_request_duration_seconds_bucket{namespace=\"$namespace\",job=\"$job\",tenant=~\"$tenant\"}[5m])))",
               "legendFormat": "p99",
               "refId": "C"
             }
@@ -282,7 +282,7 @@ spec:
           },
           "targets": [
             {
-              "expr": "sum by (code) (rate(http_request_duration_seconds_count{namespace=\"$namespace\",job=\"$job\"}[5m]))",
+              "expr": "sum by (code) (rate(http_request_duration_seconds_count{namespace=\"$namespace\",job=\"$job\",tenant=~\"$tenant\"}[5m]))",
               "legendFormat": "HTTP {{code}}",
               "refId": "A"
             }
@@ -382,7 +382,7 @@ spec:
           },
           "targets": [
             {
-              "expr": "sum(http_requests_in_progress{namespace=\"$namespace\",job=\"$job\"}) or vector(0)",
+              "expr": "sum(http_requests_in_progress{namespace=\"$namespace\",job=\"$job\",tenant=~\"$tenant\"}) or vector(0)",
               "legendFormat": "active",
               "refId": "A"
             }
@@ -428,6 +428,30 @@ spec:
             "type": "constant",
             "query": "bjj-api",
             "hide": 2
+          },
+          {
+            "name": "tenant",
+            "label": "Organisation",
+            "type": "query",
+            "datasource": {
+              "type": "prometheus",
+              "uid": "${DS_PROMETHEUS}"
+            },
+            "definition": "label_values(tenant)",
+            "query": {
+              "query": "label_values(tenant)",
+              "refId": "PrometheusVariableQueryEditor-VariableQuery"
+            },
+            "refresh": 2,
+            "includeAll": true,
+            "allValue": ".*",
+            "multi": false,
+            "sort": 1,
+            "current": {
+              "text": "bjjeire",
+              "value": "bjjeire"
+            },
+            "options": []
           }
         ]
       },
@@ -438,5 +462,5 @@ spec:
       "timezone": "browser",
       "title": "BJJ Éire — API",
       "uid": "bjjeire-api-v1",
-      "version": 3
+      "version": 4
     }

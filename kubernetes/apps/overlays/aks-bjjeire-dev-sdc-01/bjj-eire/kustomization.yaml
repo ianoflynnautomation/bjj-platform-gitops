@@ -57,6 +57,16 @@ patches:
   - patch: |
       $patch: delete
       apiVersion: monitoring.coreos.com/v1
+      kind: PrometheusRule
+      metadata:
+        name: bjj-api
+        namespace: bjjeire-app
+    target:
+      kind: PrometheusRule
+      name: bjj-api
+  - patch: |
+      $patch: delete
+      apiVersion: monitoring.coreos.com/v1
       kind: ServiceMonitor
       metadata:
         name: bjj-mongodb

@@ -10,6 +10,7 @@ resources:
   - httproute.yaml
   - networkpolicy.yaml
   - servicemonitor.yaml
+  - prometheusrule.yaml
   - grafanadashboard.yaml
   - mongodb-exporter.yaml
   - mongodb-servicemonitor.yaml

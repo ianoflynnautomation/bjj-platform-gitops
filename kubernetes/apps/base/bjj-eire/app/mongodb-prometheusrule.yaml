@@ -16,6 +16,7 @@ spec:
           for: 2m
           labels:
             severity: warning
+            tenant: bjjeire
           annotations:
             summary: BJJ MongoDB exporter target is missing
             description: Prometheus has not discovered the MongoDB exporter target.
@@ -24,6 +25,7 @@ spec:
           for: 2m
           labels:
             severity: critical
+            tenant: bjjeire
           annotations:
             summary: BJJ MongoDB is unavailable
             description: The MongoDB exporter cannot connect to MongoDB.
@@ -32,6 +34,7 @@ spec:
           for: 5m
           labels:
             severity: warning
+            tenant: bjjeire
           annotations:
             summary: BJJ MongoDB is restarting repeatedly
             description: A MongoDB container restarted more than twice in 15 minutes.
@@ -49,6 +52,7 @@ spec:
           for: 10m
           labels:
             severity: warning
+            tenant: bjjeire
           annotations:
             summary: BJJ MongoDB connections are above 80%
             description: MongoDB is approaching its configured connection limit.
@@ -57,6 +61,7 @@ spec:
           for: 2m
           labels:
             severity: warning
+            tenant: bjjeire
           annotations:
             summary: BJJ MongoDB rejected connections
             description: MongoDB rejected one or more connections in the last five minutes.
@@ -65,6 +70,7 @@ spec:
           for: 5m
           labels:
             severity: warning
+            tenant: bjjeire
           annotations:
             summary: BJJ MongoDB has queued operations
             description: MongoDB operations have remained queued for five minutes.
@@ -76,6 +82,7 @@ spec:
           for: 10m
           labels:
             severity: warning
+            tenant: bjjeire
           annotations:
             summary: BJJ MongoDB WiredTiger cache is above 80%
             description: WiredTiger cache usage has remained above 80% for ten minutes.
