@@ -7,11 +7,13 @@ on:
     paths:
       - "kubernetes/**"
       - ".github/workflows/**"
+      - ".yamllint.yaml"
   push:
     branches: [main]
     paths:
       - "kubernetes/**"
       - ".github/workflows/**"
+      - ".yamllint.yaml"
   workflow_dispatch:
 
 permissions:
@@ -32,24 +34,6 @@ jobs:
       yamllint: true
       yamllint-paths: "kubernetes/ .github/workflows/"
       yamllint-strict: true
-      yamllint-config-data: |
-        extends: default
-        rules:
-          line-length:
-            max: 200
-            level: warning
-            # Embedded Grafana dashboard JSON — long lines are unavoidable
-            # inside the json: | block and cannot be wrapped.
-            ignore: |
-              kubernetes/apps/base/observability/grafana/instance/grafanadashboard-acceptance-tests.yaml
-          comments:
-            min-spaces-from-content: 1
-          truthy:
-            check-keys: false
-          document-start:
-            present: true
-          indentation:
-            spaces: 2
-            indent-sequences: true
+      yamllint-config: .yamllint.yaml
       zizmor-enforce: false
       runs-on: ubuntu-24.04

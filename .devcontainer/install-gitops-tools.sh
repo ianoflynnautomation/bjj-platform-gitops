@@ -22,6 +22,7 @@ FLUX_LOCAL_VERSION="${FLUX_LOCAL_VERSION:-8.2.0}"
 ISTIO_VERSION="${ISTIO_VERSION:-1.30.3}"
 YQ_VERSION="${YQ_VERSION:-4.53.3}"
 UV_VERSION="${UV_VERSION:-0.12.5}"
+YAMLFIX_VERSION="${YAMLFIX_VERSION:-1.19.1}"
 
 BIN_DIR="/usr/local/bin"
 TMP_DIR="$(mktemp -d)"
@@ -117,6 +118,17 @@ if ! command -v flux-local >/dev/null 2>&1; then
     UV_PYTHON_INSTALL_DIR=/usr/local/share/uv/python \
     uv tool install --quiet --python 3.13 "flux-local==${FLUX_LOCAL_VERSION}" \
     || echo "    (skipped — run it as a container instead: ghcr.io/allenporter/flux-local:v${FLUX_LOCAL_VERSION})"
+fi
+
+# YAML formatter; its settings are [tool.yamlfix] in pyproject.toml.
+if ! command -v yamlfix >/dev/null 2>&1; then
+  echo "==> yamlfix ${YAMLFIX_VERSION}"
+  sudo env \
+    UV_TOOL_BIN_DIR="${BIN_DIR}" \
+    UV_TOOL_DIR=/usr/local/share/uv/tools \
+    UV_PYTHON_INSTALL_DIR=/usr/local/share/uv/python \
+    uv tool install --quiet --python 3.13 "yamlfix==${YAMLFIX_VERSION}" \
+    || echo "    (skipped — needs network; rerun: uv tool install yamlfix==${YAMLFIX_VERSION})"
 fi
 
 echo "==> Tool install complete."

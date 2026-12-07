@@ -1,0 +1,22 @@
+---
+# The one yamllint ruleset for this repo. CI (.github/workflows/yaml-lint.yaml),
+# scripts/validate.sh and a bare `yamllint kubernetes/ .github/workflows/` all
+# read this file, so a local run gives the same answer as CI.
+extends: default
+rules:
+  line-length:
+    max: 200
+    level: warning
+    # Embedded Grafana dashboard JSON - long lines are unavoidable
+    # inside the json: | block and cannot be wrapped.
+    ignore: |
+      kubernetes/apps/base/observability/grafana/instance/grafanadashboard-acceptance-tests.yaml
+  comments:
+    min-spaces-from-content: 1
+  truthy:
+    check-keys: false
+  document-start:
+    present: true
+  indentation:
+    spaces: 2
+    indent-sequences: true
