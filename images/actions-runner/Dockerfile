@@ -4,6 +4,11 @@ FROM ghcr.io/home-operations/actions-runner:2.338.0@sha256:281a9a090522fafbf4967
 USER root
 ENV DEBIAN_FRONTEND=noninteractive
 
+# DL3008 (pin apt versions) is ignored on purpose. The base image is pinned by
+# digest and Renovate bumps it, so apt package versions move with each bump.
+# Pinning `pkg=<version>` would break the build whenever the Ubuntu or
+# packages.microsoft.com archive drops that exact version.
+# hadolint ignore=DL3008
 RUN apt-get update -qq \
  && apt-get install -y -qq --no-install-recommends \
       ca-certificates \
