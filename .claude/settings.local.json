@@ -1,0 +1,10 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(kustomize build *)",
+      "Bash(terraform fmt *)",
+      "Bash(gh api *)",
+      "WebFetch(domain:registry.terraform.io)"
+    ]
+  }
+}

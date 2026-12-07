@@ -20,6 +20,7 @@ devcontainer exec --workspace-folder . ./scripts/validate.sh
 | flux-local                        | 8.2.0   | `flux-local.yaml` image tag              |
 | trivy                             | 0.70.0  | `security-policy.yaml`                   |
 | istioctl                          | 1.30.3  | istiod/ztunnel `OCIRepository` tag       |
+| yamlfix                           | 1.19.1  | — (settings in `pyproject.toml`)         |
 | yq, yamllint, jq, k9s, az, kubelogin, gh | latest | —                                 |
 
 Versions live in `install-gitops-tools.sh`. When a workflow bumps one, bump it
@@ -49,6 +50,8 @@ rebuild.
 
 ```sh
 ./scripts/validate.sh                                        # yamllint + kustomize + kubeconform
+yamllint kubernetes/ .github/workflows/                      # reads .yamllint.yaml, same rules as CI
+yamlfix path/to/changed.yaml                                 # format only the files you touched
 kustomize build kubernetes/apps/overlays/aks-bjjeire-dev-sdc-01
 flux-local test --all-namespaces \
   --path kubernetes/clusters/aks-bjjeire-dev-sdc-01 \

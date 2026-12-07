@@ -1,0 +1,20 @@
+# Tool config only: this repo has no Python package.
+#
+# yamlfix reads [tool.yamlfix] from here, so a bare `yamlfix <path>` matches
+# .yamllint.yaml (200 columns, explicit `---`, one space before comments).
+#
+# Caution: yamlfix rewrites every `|` block scalar as `|-`, which drops the
+# value's final newline. There is no setting to turn that off. Run
+# `yamlfix --check` on whole trees, fix only the files you are editing, and
+# review the diff before committing. yamllint stays the CI gate.
+[tool.yamlfix]
+line_length = 200
+explicit_start = true
+preserve_quotes = true
+sequence_style = "keep_style"
+whitelines = 1
+section_whitelines = 0
+comments_min_spaces_from_content = 1
+comments_require_starting_space = true
+quote_basic_values = false
+none_representation = ""
