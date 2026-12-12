@@ -47,7 +47,7 @@
       "matchStrings": [
         "kind:\\s*OCIRepository[\\s\\S]*?name:\\s*bjj-platform[\\s\\S]*?tag:\\s*[\"']?(?<currentValue>[^\"'\\s#]+)[\"']?"
       ],
-      "depNameTemplate": "ianoflynnautomation/bjj-platform",
+      "depNameTemplate": "ianoflynnautomation/bjj-eire",
       "datasourceTemplate": "docker",
       "registryUrlTemplate": "https://ghcr.io",
       "versioningTemplate": "semver"
@@ -162,8 +162,8 @@
     {
       "description": "bjj-platform umbrella chart pins: per-env PRs, always require review (promotion gate)",
       "matchPackageNames": [
-        "ianoflynnautomation/bjj-platform",
-        "ghcr.io/ianoflynnautomation/bjj-platform"
+        "ianoflynnautomation/bjj-eire",
+        "ghcr.io/ianoflynnautomation/bjj-eire"
       ],
       "groupName": null,
       "additionalBranchPrefix": "{{packageFileDir}}-",

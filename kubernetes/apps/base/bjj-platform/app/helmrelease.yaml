@@ -59,7 +59,7 @@ spec:
       api:
         image:
           repository: ghcr.io/ianoflynnautomation/bjj-platform-api
-          tag: v0.2.0
+          tag: v2.7.0
           pullPolicy: IfNotPresent
         imagePullSecrets:
           - name: ghcr-pull-secret
@@ -120,7 +120,7 @@ spec:
       frontend:
         image:
           repository: ghcr.io/ianoflynnautomation/bjj-platform-frontend
-          tag: v0.1.21
+          tag: v2.6.0
           pullPolicy: IfNotPresent
         imagePullSecrets:
           - name: ghcr-pull-secret
@@ -171,7 +171,7 @@ spec:
       hookPolicy: "post-install"
       image:
         repository: ghcr.io/ianoflynnautomation/bjj-platform-seeder
-        tag: v0.1.11
+        tag: v2.7.0
         pullPolicy: IfNotPresent
       imagePullSecrets:
         - name: ghcr-pull-secret

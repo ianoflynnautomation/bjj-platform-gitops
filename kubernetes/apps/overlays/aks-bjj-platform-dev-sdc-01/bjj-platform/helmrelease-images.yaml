@@ -9,11 +9,11 @@ spec:
     bjj-api:
       api:
         image:
-          tag: v0.1.25 # {"$imagepolicy": "bjj-platform-app:bjj-platform-api:tag"}
+          tag: v2.7.0 # {"$imagepolicy": "bjj-platform-app:bjj-platform-api:tag"}
     bjj-frontend:
       frontend:
         image:
-          tag: v0.1.36 # {"$imagepolicy": "bjj-platform-app:bjj-platform-frontend:tag"}
+          tag: v2.6.0 # {"$imagepolicy": "bjj-platform-app:bjj-platform-frontend:tag"}
     seeder:
       image:
-        tag: v0.1.25 # {"$imagepolicy": "bjj-platform-app:bjj-platform-seeder:tag"}
+        tag: v2.7.0 # {"$imagepolicy": "bjj-platform-app:bjj-platform-seeder:tag"}

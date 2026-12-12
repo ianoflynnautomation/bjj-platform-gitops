@@ -27,6 +27,12 @@ token ^\.devcontainer/devcontainer\.json:[0-9]+: +"bjjeire",$
 token @?MyBjjEire/?
 token the bjjeire App
 
+# The published umbrella chart package. ghcr.io/ianoflynnautomation/bjj-platform
+# has no chart yet; latest published tag is 0.2.3 on this package.
+token oci://ghcr.io/ianoflynnautomation/bjj-eire
+token CHART_REPO: bjj-eire
+token ianoflynnautomation/bjj-eire
+
 # Repositories outside this rename (FR-006): the owner's Flux bootstrap repo,
 # under its current and its former name (GitHub redirects the old one).
 token bjjeire-terraform-gitops(-flux)?-bootstrap

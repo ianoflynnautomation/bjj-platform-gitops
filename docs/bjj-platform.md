@@ -105,9 +105,9 @@ stg/prod keep the base `dependsOn` including `grafana`.
 | Field | Value |
 |-------|--------|
 | `apiVersion` | `source.toolkit.fluxcd.io/v1` |
-| URL | `oci://ghcr.io/ianoflynnautomation/bjj-platform` |
+| URL | `oci://ghcr.io/ianoflynnautomation/bjj-eire` |
 | `spec.interval` | `5m` |
-| `spec.ref.tag` | overlay-pinned (base fallback `"0.3.0"`) |
+| `spec.ref.tag` | overlay-pinned (base fallback `"0.2.3"`, the latest published tag) |
 | `spec.secretRef` | `ghcr-pull-secret` |
 | Layer selector | Helm chart media type, `operation: copy` |
 
@@ -254,8 +254,8 @@ Image tags in **base** HelmRelease are fallbacks only. Overlays always patch tag
 | Concern | **dev** | **stg** | **prod** |
 |---------|---------|---------|----------|
 | Overlay values file | `helmrelease-dev-values.yaml` | `helmrelease-stg-values.yaml` | `helmrelease-prod-values.yaml` |
-| Chart tag (current pin) | `"0.3.0"` | `"0.3.0"` | `"0.3.0"` |
-| Image automation | Yes (`$imagepolicy` + ImageUpdateAutomation) | Overlay file still contains `$imagepolicy` comments; **automation KS is not referenced** — tags move only by PR | Same as stg |
+| Chart tag (current pin) | `"0.2.3"` | `"0.2.3"` | `"0.2.3"` |
+| Image automation | Yes (`$imagepolicy` + ImageUpdateAutomation) | No markers. Tags move only by PR | Same as stg |
 | API/frontend replicas | `1`, HPA off | `1`, HPA API `1–3`, frontend `1–2` | Base (`2` + HPA) |
 | Mongo size / class | `10Gi` / `default` | `20Gi` / `default` | Base `32Gi` / `managed-premium` |
 | Seeder | `dataset: test`, `force: true`, `environment: Development` | `dataset: test` (force/env inherit base unless patched) | Base Production / force false |
@@ -264,7 +264,7 @@ Image tags in **base** HelmRelease are fallbacks only. Overlays always patch tag
 | Dashboards / ServiceMonitors / exporter | Deleted by overlay patches | Present | Present |
 | Extra hostname | `api-dev.${ROOT_DOMAIN}` | — | — |
 
-**Intended promotion model:** Flux Image Automation writes **dev** image tags on `main`. Humans copy verified tags into stg/prod `helmrelease-images.yaml` via PR. Do not enable `bjj-platform-image-automation` on stg/prod. Prefer removing `$imagepolicy` markers from stg/prod when editing those files so they cannot be activated by accident.
+**Intended promotion model:** Flux Image Automation writes **dev** image tags on `main`. Humans copy verified tags into stg/prod `helmrelease-images.yaml` via PR. Do not enable `bjj-platform-image-automation` on stg/prod. Staging and prod files have no `$imagepolicy` markers.
 
 ---
 
@@ -326,7 +326,7 @@ Renovate must **not** own these files or the GHCR app image packages.
 | Do | Do not |
 |----|--------|
 | Change env-specific sizing/flags in the **overlay** values file | Put cluster hostnames or replica counts that differ per env into `base/` HelmRelease |
-| Pin chart version in overlay `OCIRepository` patch | Let base `"0.3.0"` be the production pin without an overlay override |
+| Pin chart version in overlay `OCIRepository` patch | Let base `"0.2.3"` be the production pin without an overlay override |
 | Add a `ServiceEntry` before new API egress | Assume `REGISTRY_ONLY` allows arbitrary HTTPS |
 | Keep NetworkPolicy HBONE **15008** when adding a new in-mesh flow | Copy a netpol that only allows the app port |
 | Enroll with `istio.io/dataplane-mode: ambient` | Enable sidecar injection on `bjj-platform-app` |

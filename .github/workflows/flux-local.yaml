@@ -31,3 +31,7 @@ jobs:
       runs-on: ubuntu-24.04
       test-timeout-minutes: 15
       diff-timeout-minutes: 10
+      # diff compares this path on the base branch. main still has the
+      # previous cluster directory names, so that comparison cannot run
+      # until this rename is on main. Set diff back to true after that merge.
+      diff: false

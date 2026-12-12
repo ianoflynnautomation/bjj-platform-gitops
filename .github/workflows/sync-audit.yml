@@ -45,7 +45,7 @@ jobs:
       - name: Collect pinned chart and image tags
         id: pins
         env:
-          CHART_REPO: bjj-platform
+          CHART_REPO: bjj-eire
         run: |
           set -euo pipefail
           artifacts='[]'
