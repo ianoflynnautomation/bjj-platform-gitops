@@ -8,8 +8,8 @@ resources:
   - rolebinding.yaml
   - configmap-hook-extension.yaml
   - helmrelease.yaml
-  - helmrelease-bjjeire.yaml
-  - helmrelease-bjjeire-tests.yaml
+  - helmrelease-bjj-platform.yaml
+  - helmrelease-bjj-platform-tests.yaml
   - ocirepository.yaml
   - externalsecret.yaml
   - externalsecret-ghcr.yaml

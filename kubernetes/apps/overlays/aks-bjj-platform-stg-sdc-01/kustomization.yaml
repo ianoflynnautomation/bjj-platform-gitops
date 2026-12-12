@@ -1,0 +1,52 @@
+---
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+resources:
+  # - ../../base/actions-runner-system
+  - ../../base/external-secrets
+  - ../../base/istio-egress
+  - ../../base/istio-ingress
+  - ../../base/istio-system
+  - ../../base/observability
+  - ../../base/flux-system/repositories
+  - ../../base/network-system
+  - ../../base/bjj-platform
+  - ../../base/kyverno
+  - ../../base/external-secrets/external-secrets/ks.yaml
+  # - ../../base/actions-runner-system/gha-runner-scale-set/ks.yaml
+  # - ../../base/actions-runner-system/gha-runner-scale-set-controller/ks.yaml
+  - ../../base/flux-system/flux-instance/ks.yaml
+  - ../../base/network-system/external-dns/ks.yaml
+  - ../../base/network-system/cert-manager/ks.yaml
+  - ../../base/network-system/cloudflare-tunnel/ks.yaml
+  - ../../base/observability/grafana/ks.yaml
+  - ../../base/observability/kube-prometheus-stack/ks.yaml
+  - ../../base/observability/kiali/ks.yaml
+  - ../../base/observability/oauth2-proxy/ks.yaml
+  - ../../base/observability/tempo/ks.yaml
+  - ../../base/observability/loki/ks.yaml
+  - ../../base/observability/opentelemetry-collector/ks.yaml
+  - ../../base/observability/routes/ks.yaml
+  - ../../base/istio-system/istio-base/k8.yaml
+  - ../../base/istio-system/gateway-api/k8.yaml
+  - ../../base/istio-system/istio-cni/k8.yaml
+  - ../../base/istio-system/istiod/k8.yaml
+  - ../../base/istio-system/ztunnel/k8.yaml
+  - ../../base/istio-system/monitoring/ks.yaml
+  - ../../base/istio-ingress/config/ks.yaml
+  - ../../base/istio-egress/config/ks.yaml
+  - ../../base/istio-system/policy/ks.yaml
+  - ../../base/bjj-platform/ks.yaml
+  - ../../base/kyverno/ks.yaml
+
+patches:
+  - target:
+      group: kustomize.toolkit.fluxcd.io
+      kind: Kustomization
+      name: bjj-platform
+      namespace: flux-system
+    patch: |
+      - op: replace
+        path: /spec/path
+        value: ./kubernetes/apps/overlays/aks-bjj-platform-stg-sdc-01/bjj-platform

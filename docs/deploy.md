@@ -30,19 +30,19 @@ Never treat `kubectl apply -f` as the deployment path for resources owned by thi
 
 ```bash
 # Dev
-kustomize build kubernetes/apps/overlays/aks-bjjeire-dev-sdc-01 >/dev/null
+kustomize build kubernetes/apps/overlays/aks-bjj-platform-dev-sdc-01 >/dev/null
 
 # Staging
-kustomize build kubernetes/apps/overlays/aks-bjjeire-stg-sdc-01 >/dev/null
+kustomize build kubernetes/apps/overlays/aks-bjj-platform-stg-sdc-01 >/dev/null
 
 # Production
-kustomize build kubernetes/apps/overlays/aks-bjjeire-prod-sdc-01 >/dev/null
+kustomize build kubernetes/apps/overlays/aks-bjj-platform-prod-sdc-01 >/dev/null
 ```
 
 Inspect rendered YAML when debugging patches:
 
 ```bash
-kustomize build kubernetes/apps/overlays/aks-bjjeire-dev-sdc-01/bjj-eire | less
+kustomize build kubernetes/apps/overlays/aks-bjj-platform-dev-sdc-01/bjj-platform | less
 ```
 
 ### 2. Repo validation script
@@ -85,13 +85,13 @@ Fix CI before requesting review for stg/prod promotions.
    flux reconcile source git flux-system
    flux reconcile ks apps --with-source
    # or a specific Kustomization name:
-   flux reconcile ks bjj-eire --with-source
+   flux reconcile ks bjj-platform --with-source
    ```
 7. Confirm:
    ```bash
    flux get ks
    flux get hr -A
-   kubectl get pods -n bjjeire-app   # or relevant namespace
+   kubectl get pods -n bjj-platform-app   # or relevant namespace
    ```
 
 Default reconciliation intervals are on the order of **10m** for many Kustomizations and **1h** for some HelmReleases — force reconcile when you need faster feedback.
@@ -118,6 +118,36 @@ Then ensure:
 4. Secrets / pull credentials (e.g. GHCR) available via External Secrets or bootstrap process
 
 Coordinate with the infrastructure owner (**@ianoflynn**) before bootstrapping production.
+
+### Moving a cluster to the `bjj-platform` names (spec 009)
+
+The cluster folders are `aks-bjj-platform-<env>-sdc-01`, the app namespace is
+`bjj-platform-app`, and the databases are `bjj_platform_<env>`. A cluster still
+bootstrapped at its old cluster folder stops reconciling once this layout is on
+`main`: its sync path no longer exists, so Flux neither applies nor prunes. Terraform then replaces the cluster under its new name,
+dev first, then staging, then production.
+
+Before bootstrapping each renamed cluster, change these in the
+`bjjeire-terraform-gitops-flux-bootstrap` repository (the owner's, not this one):
+
+1. **Sync path**: `./kubernetes/clusters/aks-bjj-platform-<env>-sdc-01`.
+2. **`cluster-config`**: `CLUSTER_ID` is `aks-bjj-platform-<env>-sdc-01`. It names the
+   overlay folder that image automation writes to.
+3. **`cluster-config` / `workload-identity-config`**: the new cluster's identity values.
+   `KEY_VAULT_NAME` is the new vault (`kv-bjjplatform-<env>-sdc`), and
+   `WORKLOAD_IDENTITY_CLIENT_ID`, `EXTERNAL_SECRETS_CLIENT_ID`, `API_CLIENT_ID`,
+   `SEEDER_CLIENT_ID` and `TESTS_RUNNER_CLIENT_ID` are the client ids of the
+   recreated identities. Terraform outputs the API and seeder ones as
+   `bjj_platform_api_identity_client_id` and `bjj_platform_seeder_identity_client_id`.
+
+The preview Receivers are now `bjj-platform-prs` and `bjj-platform-preview-oidc`.
+Flux derives a Receiver's webhook path from its name and namespace, so the paths
+change. Read the new ones from `.status.webhookPath` after the move, and update
+anything that calls them. Until then previews still reconcile on the provider's
+poll interval.
+
+`CLUSTER_DOMAIN`, `ROOT_DOMAIN`, `TENANT_ID` and `PRIVATE_EMAIL` do not change:
+`bjjeire.com` is the organisation's domain, not the platform's, and keeps its name.
 
 ---
 
@@ -151,6 +181,6 @@ Promotion details: [releases.md](releases.md).
 ## Related docs
 
 - [Architecture](architecture.md)
-- [bjj-eire.md](bjj-eire.md) — application overlay pins and values
-- [bjj-eire-preview.md](bjj-eire-preview.md) — preview factory (dev only)
+- [bjj-platform.md](bjj-platform.md) — application overlay pins and values
+- [bjj-platform-preview.md](bjj-platform-preview.md) — preview factory (dev only)
 - [Operations](operations.md) — stuck reconciliations, suspend/resume, rollback

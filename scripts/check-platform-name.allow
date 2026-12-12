@@ -1,0 +1,38 @@
+# Names scripts/check-platform-name.sh accepts. One rule per line, each under its reason.
+#   file  <ERE>   skip every line of a file whose path matches
+#   token <ERE>   remove that text from a line before the line is checked
+# The reasons are the keep list in bjj-platform ADR-0028 and spec 009 FR-006 / FR-008.
+# Add a rule only with its reason, as narrow as it can be. Never allow a platform name here: rename it.
+
+# This check itself.
+file ^scripts/check-platform-name\.(sh|allow)$
+
+# History is not rewritten (FR-008): the ADRs accepted before the rename (0001-0010).
+# A later ADR is checked like any other file.
+file ^docs/adr/00(0[1-9]|10)-
+
+# The BJJ Éire organisation's values are tenant data (FR-006): its domains and
+# contact email, its slug, and its name.
+token bjjeire\.com
+token ORGANISATION_SLUG: "?bjjeire"?([^-_[:alnum:]]|$)
+token ORGANISATION_NAME: "BJJ Éire"
+# The `tenant` alert label and the dashboards' default organisation are the tenant slug.
+token ^kubernetes/apps/base/bjj-platform/app/(mongodb-)?prometheusrule\.yaml:[0-9]+: +tenant: bjjeire$
+token ^kubernetes/apps/base/bjj-platform/app/grafanadashboard\.yaml:[0-9]+: +"(text|value)": "bjjeire",?$
+# The cSpell word, there for bjjeire.com.
+token ^\.devcontainer/devcontainer\.json:[0-9]+: +"bjjeire",$
+
+# Outside systems (FR-006): the GitHub team, and the `bjjeire` GitHub App until
+# the owner renames it on GitHub.
+token @?MyBjjEire/?
+token the bjjeire App
+
+# The published umbrella chart package. ghcr.io/ianoflynnautomation/bjj-platform
+# has no chart yet; latest published tag is 0.2.3 on this package.
+token oci://ghcr.io/ianoflynnautomation/bjj-eire
+token CHART_REPO: bjj-eire
+token ianoflynnautomation/bjj-eire
+
+# Repositories outside this rename (FR-006): the owner's Flux bootstrap repo,
+# under its current and its former name (GitHub redirects the old one).
+token bjjeire-terraform-gitops(-flux)?-bootstrap

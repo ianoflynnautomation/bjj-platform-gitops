@@ -21,7 +21,7 @@ on:
     - cron: "17 6 * * *"
   pull_request:
     paths:
-      - "kubernetes/apps/overlays/**/bjj-eire/**"
+      - "kubernetes/apps/overlays/**/bjj-platform/**"
 
 permissions:
   contents: read
@@ -57,7 +57,7 @@ jobs:
           }
 
           shopt -s nullglob
-          for overlay in kubernetes/apps/overlays/*/bjj-eire; do
+          for overlay in kubernetes/apps/overlays/*/bjj-platform; do
             env_name="$(basename "$(dirname "$overlay")")"
             ks="$overlay/kustomization.yaml"
             img="$overlay/helmrelease-images.yaml"

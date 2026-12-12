@@ -2,12 +2,10 @@
 name: YAML Lint
 
 on:
+  # No path filter on pull requests: "Platform name" is a required check and
+  # the old name can come back in any file, docs included (spec 009 #9180).
   pull_request:
     branches: [main]
-    paths:
-      - "kubernetes/**"
-      - ".github/workflows/**"
-      - ".yamllint.yaml"
   push:
     branches: [main]
     paths:
@@ -24,6 +22,21 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  # Spec 009 #9180: no old platform name outside scripts/check-platform-name.allow.
+  # Required on the branch protection beside "Lint" (the lint job is a reusable template).
+  platform-name:
+    name: Platform name
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Check for the old platform name
+        run: scripts/check-platform-name.sh
+
   lint:
     name: Lint
     permissions:

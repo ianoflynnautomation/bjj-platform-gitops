@@ -1,0 +1,37 @@
+---
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: bjj-platform
+  namespace: bjj-platform-app
+spec:
+  values:
+    # Database bjj_platform_<env>: the three `database` keys below (seeder, bjj-mongodb, bjj-api) must match.
+    seeder:
+      mongodb:
+        database: bjj_platform_prod
+    bjj-mongodb:
+      mongodb:
+        config:
+          database: bjj_platform_prod
+    bjj-api:
+      mongodb:
+        config:
+          database: bjj_platform_prod
+      api:
+        env:
+          RATE_LIMIT_PERMIT_LIMIT: "30"
+          RATE_LIMIT_WINDOW_SECONDS: "10"
+          BJJPLATFORM_ORGANISATION_SLUG: bjjeire
+          BJJPLATFORM_ORGANISATION_NAME: "BJJ Éire"
+          BJJPLATFORM_ORGANISATION_PUBLICURL: "https://bjjeire.com"
+          BJJPLATFORM_ORGANISATION_CONTACTEMAIL: info@bjjeire.com
+    bjj-frontend:
+      frontend:
+        env:
+          APP_API_URL: ""
+          APP_URL: https://bjjeire.com
+          APP_ORGANISATION_NAME: "BJJ Éire"
+          APP_CONTACT_EMAIL: info@bjjeire.com
+          APP_LOGO_URL: ""
+          APP_FAVICON_URL: ""

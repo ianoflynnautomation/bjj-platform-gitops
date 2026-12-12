@@ -1,0 +1,28 @@
+---
+# PR preview inputs (GitHubPullRequest). SHA/main acceptance inputs are
+# Static ResourceSetInputProviders applied by CI (label bjj-platform.io/sha-env=true)
+# and selected by ResourceSet bjj-platform-previews; they are not in Git.
+apiVersion: fluxcd.controlplane.io/v1
+kind: ResourceSetInputProvider
+metadata:
+  name: bjj-platform-prs
+  namespace: flux-system
+  annotations:
+    fluxcd.controlplane.io/reconcileEvery: "1m"
+    fluxcd.controlplane.io/reconcileTimeout: "2m"
+spec:
+  type: GitHubPullRequest
+  url: https://github.com/ianoflynnautomation/bjj-platform
+  secretRef:
+    name: github-preview-token
+  filter:
+    labels:
+      - deploy-preview
+    excludeBranch: "^dependabot/"
+    limit: 3
+  defaultValues:
+    clusterDomain: ${CLUSTER_DOMAIN}
+    rootDomain: ${ROOT_DOMAIN}
+    ttl: "2h"
+    ns: ""
+    imageTag: ""

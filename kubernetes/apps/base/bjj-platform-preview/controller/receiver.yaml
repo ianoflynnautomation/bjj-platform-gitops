@@ -1,0 +1,22 @@
+---
+apiVersion: notification.toolkit.fluxcd.io/v1
+kind: Receiver
+metadata:
+  name: bjj-platform-prs
+  namespace: flux-system
+spec:
+  type: github
+  events:
+    - ping
+    - pull_request
+  secretRef:
+    name: flux-preview-webhook
+  resources:
+    - apiVersion: fluxcd.controlplane.io/v1
+      kind: ResourceSetInputProvider
+      name: bjj-platform-prs
+      namespace: flux-system
+    - apiVersion: fluxcd.controlplane.io/v1
+      kind: ResourceSet
+      name: bjj-platform-previews
+      namespace: flux-system

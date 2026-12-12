@@ -83,10 +83,10 @@ kubernetes/
 
 | Stack | Git path | Doc | Cluster |
 |-------|----------|-----|---------|
-| Long-lived app | `kubernetes/apps/base/bjj-eire/` | [docs/bjj-eire.md](docs/bjj-eire.md) | dev, stg, prod |
-| PR/SHA test factory | `kubernetes/apps/base/bjj-eire-preview/` | [docs/bjj-eire-preview.md](docs/bjj-eire-preview.md) | **dev only** |
+| Long-lived app | `kubernetes/apps/base/bjj-platform/` | [docs/bjj-platform.md](docs/bjj-platform.md) | dev, stg, prod |
+| PR/SHA test factory | `kubernetes/apps/base/bjj-platform-preview/` | [docs/bjj-platform-preview.md](docs/bjj-platform-preview.md) | **dev only** |
 
-Do not add `bjj-eire-preview/ks.yaml` to stg/prod. Do not `kubectl apply` `sha-env/manifests.yaml` without copying ConfigMap `bjj-eire-ephemeral-values`. Prefer Static `ResourceSetInputProvider` (`bjjeire.io/sha-env=true`) for SHA envs.
+Do not add `bjj-platform-preview/ks.yaml` to stg/prod. Do not `kubectl apply` `sha-env/manifests.yaml` without copying ConfigMap `bjj-platform-ephemeral-values`. Prefer Static `ResourceSetInputProvider` (`bjj-platform.io/sha-env=true`) for SHA envs.
 
 ### Agent pack (load before generating Flux YAML)
 
@@ -270,20 +270,20 @@ flux logs --level=error
 ### Cascade rule: image-tag only
 
 App releases bump **container image tags** through Flux image automation. Chart
-releases (template changes, shipped from `bjjeire-deploy`) are independent. An
+releases (template changes, shipped from `bjj-platform-deploy`) are independent. An
 app release does **not** auto-bump a chart version — if a change needs both,
 ship the chart change separately.
 
 ### Chart version pinning is per environment
 
-- `apps/overlays/aks-bjjeire-<env>-sdc-01/bjj-eire/kustomization.yaml` patches
+- `apps/overlays/aks-bjj-platform-<env>-sdc-01/bjj-platform/kustomization.yaml` patches
   `OCIRepository.spec.ref.tag` to that environment's pinned version.
-- The overlay's top-level `kustomization.yaml` rewrites the `bjj-eire` Flux
+- The overlay's top-level `kustomization.yaml` rewrites the `bjj-platform` Flux
   Kustomization's `spec.path` to the overlay directory, which is what makes the
   patch take effect. Changing one without the other is a common mistake.
 - Promotion is a PR bumping the tag in the target overlay. Bumping dev does not
   touch stg or prod.
-- `apps/base/bjj-eire/app/ocirepository.yaml` carries a default tag only as a
+- `apps/base/bjj-platform/app/ocirepository.yaml` carries a default tag only as a
   fallback for standalone use of `base/`; overlays always override it and
   Renovate ignores it.
 
@@ -294,9 +294,9 @@ First choice: `git revert` the offending overlay commit and let Flux reconcile.
 Break-glass:
 
 ```bash
-flux suspend helmrelease bjj-eire -n bjjeire-app
+flux suspend helmrelease bjj-platform -n bjj-platform-app
 # edit the overlay tag back to the known-good version, commit, push
-flux resume helmrelease bjj-eire -n bjjeire-app
+flux resume helmrelease bjj-platform -n bjj-platform-app
 ```
 
 ### Notifications

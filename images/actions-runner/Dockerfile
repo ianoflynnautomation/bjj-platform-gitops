@@ -4,6 +4,9 @@ FROM ghcr.io/home-operations/actions-runner:2.338.0@sha256:281a9a090522fafbf4967
 USER root
 ENV DEBIAN_FRONTEND=noninteractive
 
+# DL3008: Debian and Azure CLI packages float with their repos. A snapshot pin
+# fails the next build when that version leaves the mirror.
+# hadolint ignore=DL3008
 RUN apt-get update -qq \
  && apt-get install -y -qq --no-install-recommends \
       ca-certificates \

@@ -1,0 +1,16 @@
+---
+apiVersion: source.toolkit.fluxcd.io/v1
+kind: OCIRepository
+metadata:
+  name: bjj-platform
+  namespace: bjj-platform-app
+spec:
+  interval: 5m
+  layerSelector:
+    mediaType: application/vnd.cncf.helm.chart.content.v1.tar+gzip
+    operation: copy
+  ref:
+    tag: "0.2.3"
+  url: oci://ghcr.io/ianoflynnautomation/bjj-eire
+  secretRef:
+    name: ghcr-pull-secret

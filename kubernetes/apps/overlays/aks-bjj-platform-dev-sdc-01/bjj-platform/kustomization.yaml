@@ -1,0 +1,146 @@
+---
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: bjj-platform-app
+
+resources:
+  - ../../../base/bjj-platform/app
+  - httproute-api-dev.yaml
+
+patches:
+  - target:
+      kind: OCIRepository
+      name: bjj-platform
+    patch: |
+      - op: replace
+        path: /spec/ref
+        value:
+          tag: "0.2.3"
+  - path: helmrelease-images.yaml
+    target:
+      kind: HelmRelease
+      name: bjj-platform
+  - path: helmrelease-dev-values.yaml
+    target:
+      kind: HelmRelease
+      name: bjj-platform
+  - patch: |
+      $patch: delete
+      apiVersion: grafana.integreatly.org/v1beta1
+      kind: GrafanaDashboard
+      metadata:
+        name: bjj-platform-api
+        namespace: bjj-platform-app
+    target:
+      kind: GrafanaDashboard
+      name: bjj-platform-api
+  - patch: |
+      $patch: delete
+      apiVersion: grafana.integreatly.org/v1beta1
+      kind: GrafanaDashboard
+      metadata:
+        name: bjj-platform-mongodb
+        namespace: bjj-platform-app
+    target:
+      kind: GrafanaDashboard
+      name: bjj-platform-mongodb
+  - patch: |
+      $patch: delete
+      apiVersion: monitoring.coreos.com/v1
+      kind: ServiceMonitor
+      metadata:
+        name: bjj-api
+        namespace: bjj-platform-app
+    target:
+      kind: ServiceMonitor
+      name: bjj-api
+  - patch: |
+      $patch: delete
+      apiVersion: monitoring.coreos.com/v1
+      kind: PrometheusRule
+      metadata:
+        name: bjj-api
+        namespace: bjj-platform-app
+    target:
+      kind: PrometheusRule
+      name: bjj-api
+  - patch: |
+      $patch: delete
+      apiVersion: monitoring.coreos.com/v1
+      kind: ServiceMonitor
+      metadata:
+        name: bjj-mongodb
+        namespace: bjj-platform-app
+    target:
+      kind: ServiceMonitor
+      name: bjj-mongodb
+  - patch: |
+      $patch: delete
+      apiVersion: monitoring.coreos.com/v1
+      kind: PrometheusRule
+      metadata:
+        name: bjj-mongodb
+        namespace: bjj-platform-app
+    target:
+      kind: PrometheusRule
+      name: bjj-mongodb
+  - patch: |
+      $patch: delete
+      apiVersion: apps/v1
+      kind: Deployment
+      metadata:
+        name: bjj-mongodb-exporter
+        namespace: bjj-platform-app
+    target:
+      kind: Deployment
+      name: bjj-mongodb-exporter
+  - patch: |
+      $patch: delete
+      apiVersion: v1
+      kind: Service
+      metadata:
+        name: bjj-mongodb-exporter
+        namespace: bjj-platform-app
+    target:
+      kind: Service
+      name: bjj-mongodb-exporter
+  - patch: |
+      $patch: delete
+      apiVersion: networking.k8s.io/v1
+      kind: NetworkPolicy
+      metadata:
+        name: allow-api-metrics-ingress-from-observability
+        namespace: bjj-platform-app
+    target:
+      kind: NetworkPolicy
+      name: allow-api-metrics-ingress-from-observability
+  - patch: |
+      $patch: delete
+      apiVersion: networking.k8s.io/v1
+      kind: NetworkPolicy
+      metadata:
+        name: allow-api-egress-to-otel-collector
+        namespace: bjj-platform-app
+    target:
+      kind: NetworkPolicy
+      name: allow-api-egress-to-otel-collector
+  - patch: |
+      $patch: delete
+      apiVersion: networking.k8s.io/v1
+      kind: NetworkPolicy
+      metadata:
+        name: allow-mongodb-exporter-egress
+        namespace: bjj-platform-app
+    target:
+      kind: NetworkPolicy
+      name: allow-mongodb-exporter-egress
+  - patch: |
+      $patch: delete
+      apiVersion: networking.k8s.io/v1
+      kind: NetworkPolicy
+      metadata:
+        name: allow-mongodb-metrics-ingress-from-observability
+        namespace: bjj-platform-app
+    target:
+      kind: NetworkPolicy
+      name: allow-mongodb-metrics-ingress-from-observability

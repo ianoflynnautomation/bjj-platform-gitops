@@ -37,7 +37,7 @@ through **kubelogin** against Entra:
 
 ```sh
 az login
-az aks get-credentials -g rg-bjjeire-dev-sdc-01 -n aks-bjjeire-dev-sdc-01
+az aks get-credentials -g rg-bjj-platform-dev-sdc-01 -n aks-bjj-platform-dev-sdc-01
 kubectl get nodes
 ```
 
@@ -52,9 +52,9 @@ rebuild.
 ./scripts/validate.sh                                        # yamllint + kustomize + kubeconform
 yamllint kubernetes/ .github/workflows/                      # reads .yamllint.yaml, same rules as CI
 yamlfix path/to/changed.yaml                                 # format only the files you touched
-kustomize build kubernetes/apps/overlays/aks-bjjeire-dev-sdc-01
+kustomize build kubernetes/apps/overlays/aks-bjj-platform-dev-sdc-01
 flux-local test --all-namespaces \
-  --path kubernetes/clusters/aks-bjjeire-dev-sdc-01 \
+  --path kubernetes/clusters/aks-bjj-platform-dev-sdc-01 \
   --sources "flux-system=." --skip-invalid-kustomization-paths
 ```
 

@@ -1,0 +1,19 @@
+---
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: bjj-platform
+  namespace: bjj-platform-app
+spec:
+  values:
+    bjj-api:
+      api:
+        image:
+          tag: v2.7.0
+    bjj-frontend:
+      frontend:
+        image:
+          tag: v2.6.0
+    seeder:
+      image:
+        tag: v2.7.0

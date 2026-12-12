@@ -1,6 +1,6 @@
 # Architecture
 
-How this GitOps repo maps to AKS, Flux, and the BJJ Éire application.
+How this GitOps repo maps to AKS, Flux, and the BJJ Platform application.
 
 ## Goals
 
@@ -23,7 +23,7 @@ How this GitOps repo maps to AKS, Flux, and the BJJ Éire application.
 | Identity | Azure Workload Identity |
 | Policy | Kyverno |
 | Observability | kube-prometheus-stack, Grafana, Loki, Tempo, OTel, Kiali (env-dependent) |
-| App chart | Umbrella `bjj-eire` from GHCR OCI |
+| App chart | Umbrella `bjj-platform` from GHCR OCI |
 
 ## Logical flow
 
@@ -48,7 +48,7 @@ flowchart LR
 
 Two **independent** release trains converge here:
 
-1. **App container images** (`bjjeire-api`, `bjjeire-frontend`, `bjjeire-seeder`) — Flux Image Automation on **dev** only
+1. **App container images** (`bjj-platform-api`, `bjj-platform-frontend`, `bjj-platform-seeder`) — Flux Image Automation on **dev** only
 2. **Helm chart versions** (umbrella + platform charts) — **Renovate** PRs; pins live in overlays
 
 See [releases.md](releases.md) and [ADR-0006](adr/0006-split-release-trains-images-and-charts.md).
@@ -64,7 +64,7 @@ renders inline on GitHub and opens for editing in
 ## Base / overlay pattern
 
 - **`kubernetes/apps/base/`** — reusable, environment-agnostic resources. Prefer `${VARIABLE}` substitution over hardcoded cluster values.
-- **`kubernetes/apps/overlays/<cluster>/`** — composes selected base packages, patches paths (e.g. `bjj-eire` Flux Kustomization `spec.path`), and sets env-specific values/image tags/chart tags.
+- **`kubernetes/apps/overlays/<cluster>/`** — composes selected base packages, patches paths (e.g. `bjj-platform` Flux Kustomization `spec.path`), and sets env-specific values/image tags/chart tags.
 - **`kubernetes/clusters/<cluster>/`** — Flux bootstrap entry: top-level `apps` Kustomization pointing at the overlay, with `postBuild.substituteFrom` for cluster ConfigMaps.
 
 ### What each overlay typically patches
@@ -72,8 +72,8 @@ renders inline on GitHub and opens for editing in
 | Concern | Where |
 |---------|--------|
 | Which platform components are enabled | Overlay `kustomization.yaml` resource list |
-| `bjj-eire` reconcile path | Patch on Flux Kustomization `bjj-eire` → overlay `bjj-eire/` dir |
-| Chart version | JSON6902 / strategic patch on `OCIRepository` `bjj-eire` `spec.ref.tag` |
+| `bjj-platform` reconcile path | Patch on Flux Kustomization `bjj-platform` → overlay `bjj-platform/` dir |
+| Chart version | JSON6902 / strategic patch on `OCIRepository` `bjj-platform` `spec.ref.tag` |
 | Image tags | `helmrelease-images.yaml` (Flux markers **only** in dev) |
 | App Helm values | `helmrelease-*-values.yaml` |
 
@@ -85,9 +85,9 @@ renders inline on GitHub and opens for editing in
 | `HelmRelease` | `helmrelease.yaml` | Install/upgrade Helm charts with remediation |
 | `OCIRepository` | `ocirepository.yaml` | Pull chart from OCI (GHCR, gcr.io, …) |
 | `HelmRepository` | under `flux-system/repositories` | Classic chart repos where needed |
-| `ImageRepository` / `ImagePolicy` / `ImageUpdateAutomation` | `bjj-eire/image-automation/` | Dev image tag automation |
-| `ResourceSet` / `ResourceSetInputProvider` | `bjj-eire-preview/controller/` | PR (`deploy-preview`) + SHA Static providers on **dev** only. Full map: [bjj-eire-preview.md](bjj-eire-preview.md) |
-| `Receiver` | `bjj-eire-preview/controller/receiver.yaml` | Immediate reconcile of the PR provider (GitHub webhook or GHA OIDC) |
+| `ImageRepository` / `ImagePolicy` / `ImageUpdateAutomation` | `bjj-platform/image-automation/` | Dev image tag automation |
+| `ResourceSet` / `ResourceSetInputProvider` | `bjj-platform-preview/controller/` | PR (`deploy-preview`) + SHA Static providers on **dev** only. Full map: [bjj-platform-preview.md](bjj-platform-preview.md) |
+| `Receiver` | `bjj-platform-preview/controller/receiver.yaml` | Immediate reconcile of the PR provider (GitHub webhook or GHA OIDC) |
 | `ExternalSecret` | various | Sync from Key Vault |
 
 ## Dependency chain
@@ -112,10 +112,10 @@ flowchart LR
     clustersec --> extdns[external-dns]
     gwapi --> extdns
     stores --> cft[cloudflare-tunnel]
-    stores --> app[bjj-eire]
-    stores --> preview[bjj-eire-preview]
+    stores --> app[bjj-platform]
+    stores --> preview[bjj-platform-preview]
     stores --> arcc[gha-runner-scale-set-controller] --> arc[actions-runner-scale-set]
-    clustersec --> imgauto[bjj-eire-image-automation]
+    clustersec --> imgauto[bjj-platform-image-automation]
 
     kyv[kyverno] --> kyvpol[kyverno-policies]
 
@@ -133,7 +133,7 @@ certificates. Avoid circular `dependsOn`.
 Two ordering traps worth knowing:
 
 - **`external-secrets-stores` is the hinge.** cert-manager, cloudflare-tunnel,
-  bjj-eire, the preview factory and the ARC controller all wait on it. When the
+  bjj-platform, the preview factory and the ARC controller all wait on it. When the
   Azure identity behind ESO is stale, everything downstream stalls at once —
   see [ADR-0008](adr/0008-secrets-via-external-secrets-and-workload-identity.md).
 - **Disabling a component breaks its dependents.** Prod disables Tempo, so its
@@ -144,7 +144,7 @@ Two ordering traps worth knowing:
 ## Service mesh (ambient)
 
 - **Dataplane**: ambient-only in all environments (`profile: ambient` on istiod/cni; ztunnel).
-- **Enrollment**: namespace label `istio.io/dataplane-mode: ambient` (e.g. `bjjeire-app`, `observability`).
+- **Enrollment**: namespace label `istio.io/dataplane-mode: ambient` (e.g. `bjj-platform-app`, `observability`).
 - **Do not** add `istio-injection: enabled` or `sidecar.istio.io/inject` for workloads.
 - **mTLS**: mesh-wide **STRICT** (`istio-system`); **PERMISSIVE** in `istio-ingress` for Azure LB / external probes.
 - **Egress**: outbound **REGISTRY_ONLY** — add hosts in `istio-egress/config/service-entries.yaml`.
@@ -161,7 +161,7 @@ flowchart LR
     CF --> T["cloudflared<br>ns network-system"]
     T --> GW["Gateway API<br>istio-ingressgateway<br>ns istio-ingress<br>TLS terminates here"]
     GW --> R["HTTPRoute<br>gateway-access: true"]
-    R --> S["Service<br>ns bjjeire-app"]
+    R --> S["Service<br>ns bjj-platform-app"]
     S --> P["Pods<br>ambient dataplane"]
     ZT["ztunnel<br>mTLS over HBONE :15008"] -.-> P
 ```
@@ -192,8 +192,8 @@ Never hardcode cluster-specific IDs in `base/` when a substitute variable exists
 
 | Stack | Role | Detail |
 |-------|------|--------|
-| **bjj-eire** | Long-lived API, frontend, seeder, MongoDB, routes, netpols | [bjj-eire.md](bjj-eire.md) |
-| **bjj-eire-preview** | Dev-only ResourceSet factory: PR + SHA ephemeral envs | [bjj-eire-preview.md](bjj-eire-preview.md) |
+| **bjj-platform** | Long-lived API, frontend, seeder, MongoDB, routes, netpols | [bjj-platform.md](bjj-platform.md) |
+| **bjj-platform-preview** | Dev-only ResourceSet factory: PR + SHA ephemeral envs | [bjj-platform-preview.md](bjj-platform-preview.md) |
 | **Istio** | Ambient mesh, gateway, egress registry, policies | this doc, mesh section |
 | **network-system** | cert-manager, ExternalDNS, Cloudflare Tunnel | |
 | **external-secrets** | Key Vault sync | |
@@ -202,7 +202,7 @@ Never hardcode cluster-specific IDs in `base/` when a substitute variable exists
 | **kyverno** | Hostname restrictions, deny-ephemeral-envs (non-dev), TTL cleanup | |
 | **flux-system** | Sources and Flux extras (monitors/dashboards where enabled) | |
 
-Env-specific enablement lives in each overlay’s resource list (dev disables most observability for cost; prod may disable Tempo, etc.). Preview factory is referenced **only** from `aks-bjjeire-dev-sdc-01`.
+Env-specific enablement lives in each overlay’s resource list (dev disables most observability for cost; prod may disable Tempo, etc.). Preview factory is referenced **only** from `aks-bjj-platform-dev-sdc-01`.
 
 ## Why it is built this way
 
@@ -225,8 +225,8 @@ several look like gaps and are deliberate.
 
 - [adr/](adr/) — architecture decision records
 - [diagrams/](diagrams/) — editable `architecture.drawio.svg`
-- [bjj-eire.md](bjj-eire.md) — long-lived application (paths, Helm values, routes, image automation)
-- [bjj-eire-preview.md](bjj-eire-preview.md) — PR/SHA test factory (ResourceSet, Kyverno, ARC plaintext)
+- [bjj-platform.md](bjj-platform.md) — long-lived application (paths, Helm values, routes, image automation)
+- [bjj-platform-preview.md](bjj-platform-preview.md) — PR/SHA test factory (ResourceSet, Kyverno, ARC plaintext)
 - `../.agent/rules/core-gitops.md` — constraints for generating Flux YAML
 - [Deploy](deploy.md) — validate and ship changes
 - [Releases](releases.md) — charts and images

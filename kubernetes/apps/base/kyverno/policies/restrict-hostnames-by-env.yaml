@@ -22,7 +22,7 @@ spec:
               kinds:
                 - HTTPRoute
               namespaces:
-                - bjjeire-app
+                - bjj-platform-app
                 - istio-ingress
                 - observability
       validate:
@@ -51,7 +51,7 @@ spec:
                 - HTTPRoute
               namespaceSelector:
                 matchLabels:
-                  bjjeire.io/ephemeral: "true"
+                  bjj-platform.io/ephemeral: "true"
       validate:
         message: >-
           Ephemeral HTTPRoute hostname must be pr-|sha-|api-pr-|api-sha- plus

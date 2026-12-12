@@ -1,6 +1,6 @@
 # Contributing
 
-Thanks for helping improve the BJJ Éire GitOps repository. This repo is the **declarative source of truth** for AKS workloads managed by **Flux CD** — not an imperative runbook.
+Thanks for helping improve the BJJ Platform GitOps repository. This repo is the **declarative source of truth** for AKS workloads managed by **Flux CD** — not an imperative runbook.
 
 ## Workflow
 
@@ -30,7 +30,7 @@ Thanks for helping improve the BJJ Éire GitOps repository. This repo is the **d
 
 ## Commits
 
-- Prefer clear, conventional messages (e.g. `feat(bjj-eire): …`, `fix(istio): …`, `chore(deps): …`).
+- Prefer clear, conventional messages (e.g. `feat(bjj-platform): …`, `fix(istio): …`, `chore(deps): …`).
 - Group related GitOps changes in one commit/PR when they must land together.
 - **Never commit secrets**, tokens, or kubeconfigs.
 
@@ -52,6 +52,6 @@ Thanks for helping improve the BJJ Éire GitOps repository. This repo is the **d
 |------|---------|
 | Default code owner | [@ianoflynn](https://github.com/ianoflynn) — see [CODEOWNERS](.github/CODEOWNERS) |
 | Infrastructure / AKS / Flux bootstrap / mesh policy | **@ianoflynn** before large or prod-impacting changes |
-| Application chart source (`bjjeire-deploy`) / app code | Coordinate with app owners; this repo only pins versions and values |
+| Application chart source (`bjj-platform-deploy`) / app code | Coordinate with app owners; this repo only pins versions and values |
 
 Questions about whether a change belongs in **base** vs **overlay**, or needs a promotion PR, can go to the same owner.

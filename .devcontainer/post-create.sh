@@ -60,16 +60,16 @@ echo "==> Tool versions (compare against .github/workflows/*.yml)"
 cat <<'EOF'
 
 ============================================================================
- BjjEire GitOps dev container is ready.
+ BJJ Platform GitOps dev container is ready.
 
  Connect to a cluster (clusters live in kubernetes/clusters/):
    az login
-   az aks get-credentials -g rg-bjjeire-dev-sdc-01 -n aks-bjjeire-dev-sdc-01
+   az aks get-credentials -g rg-bjj-platform-dev-sdc-01 -n aks-bjj-platform-dev-sdc-01
    kubectl get nodes            # kubelogin reuses the az token
 
  Validate before pushing — same tool versions as CI:
    ./scripts/validate.sh
-   kustomize build kubernetes/apps/overlays/aks-bjjeire-dev-sdc-01
+   kustomize build kubernetes/apps/overlays/aks-bjj-platform-dev-sdc-01
    flux-local build all         # or: flux-local diff ks --path kubernetes
 
  Inspect a live cluster:

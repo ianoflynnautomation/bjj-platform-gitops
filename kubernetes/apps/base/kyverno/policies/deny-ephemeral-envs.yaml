@@ -1,7 +1,7 @@
 ---
 # Admission backstop: PR/SHA preview environments are a dev-only capability.
 #
-# The GitOps path already excludes them — bjj-eire-preview/ks.yaml is listed
+# The GitOps path already excludes them — bjj-platform-preview/ks.yaml is listed
 # only in the dev overlay — but that exclusion is enforced by a line being
 # *absent* from a kustomization, which nothing validates. Copy the dev overlay
 # to seed a new cluster and previews come along silently.
@@ -30,7 +30,7 @@ spec:
   validationFailureAction: Enforce
   background: true
   rules:
-    # Primary gate. Both flows label the namespace bjjeire.io/ephemeral=true
+    # Primary gate. Both flows label the namespace bjj-platform.io/ephemeral=true
     # (resourceset.yaml step "namespace", sha-env/manifests.yaml) and stamp
     # managed-by=flux-preview. Denying the namespace collapses the whole
     # stack — every generated resource is namespaced inside it.
@@ -42,7 +42,7 @@ spec:
                 - Namespace
               selector:
                 matchLabels:
-                  bjjeire.io/ephemeral: "true"
+                  bjj-platform.io/ephemeral: "true"
           - resources:
               kinds:
                 - Namespace
@@ -52,8 +52,8 @@ spec:
       validate:
         message: >-
           Ephemeral environments are dev-only. A namespace labelled
-          bjjeire.io/ephemeral=true or managed-by=flux-preview cannot be
-          created on this cluster. Deploy previews to aks-bjjeire-dev-sdc-01.
+          bjj-platform.io/ephemeral=true or managed-by=flux-preview cannot be
+          created on this cluster. Deploy previews to aks-bjj-platform-dev-sdc-01.
         deny: {}
 
     # Belt and braces for the labels being dropped. Env IDs are arbitrary

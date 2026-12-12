@@ -17,7 +17,7 @@ set -uo pipefail
 KUBERNETES_VERSION="${KUBERNETES_VERSION:-1.31.0}"
 SCHEMA_LOCATION="${SCHEMA_LOCATION:-default}"
 FLUX_SCHEMA_LOCATION="${FLUX_SCHEMA_LOCATION:-}"
-SCHEMA_CACHE="${SCHEMA_CACHE:-${XDG_CACHE_HOME:-$HOME/.cache}/bjjeire-gitops}"
+SCHEMA_CACHE="${SCHEMA_CACHE:-${XDG_CACHE_HOME:-$HOME/.cache}/bjj-platform-gitops}"
 
 # ControlPlane's ecosystem catalog. Two reasons to prefer it over the schemas in
 # fluxcd/flux2's crd-schemas.tar.gz:
@@ -30,7 +30,7 @@ SCHEMA_CACHE="${SCHEMA_CACHE:-${XDG_CACHE_HOME:-$HOME/.cache}/bjjeire-gitops}"
 CATALOG_URL='https://schemas.fluxoperator.dev/catalog/{{.Group}}/{{.ResourceKind}}_{{.ResourceAPIVersion}}.json'
 
 # Checks, in execution order.
-readonly ALL_CHECKS=(lint syntax build schema flux policy)
+readonly ALL_CHECKS=(name lint syntax build schema flux policy)
 ENABLED_CHECKS=("${ALL_CHECKS[@]}")
 
 FIX=0
@@ -150,6 +150,8 @@ OPTIONS
   -h, --help             This message.
 
 CHECKS
+  name     no old platform name outside scripts/check-platform-name.allow
+           (mirrors the "Platform name" job in .github/workflows/yaml-lint.yaml)
   lint     yamllint style rules (mirrors .github/workflows/yaml-lint.yaml)
   syntax   every YAML file parses (yq)
   build    kustomize build of every base and overlay
@@ -162,7 +164,7 @@ ENVIRONMENT
   KUBERNETES_VERSION   Target API version for kubeconform (default 1.31.0)
   SCHEMA_LOCATION      Base kubeconform schema location (default "default")
   FLUX_SCHEMA_LOCATION Pre-downloaded Flux CRD schema directory
-  SCHEMA_CACHE         Schema cache dir (default $XDG_CACHE_HOME/bjjeire-gitops)
+  SCHEMA_CACHE         Schema cache dir (default $XDG_CACHE_HOME/bjj-platform-gitops)
   DETAIL_LINES         Lines of tool output shown per failure (default 25)
 
 EXAMPLES
@@ -550,6 +552,27 @@ apply_yaml_fixes() {
         log_success "auto-fixed ${#FIXED_FILES[@]} file(s)"
         hint "review the changes with: git diff -- kubernetes/ .github/"
     fi
+}
+
+# ---------------------------------------------------------------------------
+# Check: platform name (spec 009, #9180)
+# ---------------------------------------------------------------------------
+
+check_name() {
+    log_info "Platform name (scripts/check-platform-name.sh)"
+
+    local out rc
+    out=$(scripts/check-platform-name.sh 2>&1)
+    rc=$?
+
+    if ((rc == 0)); then
+        log_success "Platform name: no old name outside the allow list"
+        return 0
+    fi
+    log_error "Platform name: the old name is still used"
+    detail "$out"
+    hint "rename to bjj-platform / \"BJJ Platform\", or allow a keep-list name with its reason"
+    return 1
 }
 
 # ---------------------------------------------------------------------------

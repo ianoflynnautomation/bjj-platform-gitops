@@ -1,11 +1,11 @@
-// Dev Container for the BjjEire Flux CD GitOps repo.
+// Dev Container for the BJJ Platform Flux CD GitOps repo.
 //
 // Tool versions mirror .github/workflows/*.yml so `./scripts/validate.sh` in
 // here gives the same answer as CI. The pins live in install-gitops-tools.sh.
 //
 // Spec: https://containers.dev/implementors/json_reference/
 {
-  "name": "bjjeire-gitops",
+  "name": "bjj-platform-gitops",
   "image": "mcr.microsoft.com/devcontainers/base:ubuntu-24.04",
   "remoteUser": "vscode",
 
@@ -44,8 +44,8 @@
   },
 
   "mounts": [
-    "source=bjjeire-gitops-kube,target=/home/vscode/.kube,type=volume",
-    "source=bjjeire-gitops-azure,target=/home/vscode/.azure,type=volume"
+    "source=bjj-platform-gitops-kube,target=/home/vscode/.kube,type=volume",
+    "source=bjj-platform-gitops-azure,target=/home/vscode/.azure,type=volume"
   ],
 
   "hostRequirements": {
