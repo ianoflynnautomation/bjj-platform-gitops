@@ -9,7 +9,7 @@ Cloudflare → My Profile (top-right) → API Tokens
 1. Find the token used by external-dns / cert-manager (the previously exposed
    one). Roll it.
 2. Click Create Token → Custom token for the replacement:
-   - Name: bjjeire-dns-edit
+   - Name: bjj-platform-dns-edit
    - Permissions:
      - Zone → Zone → Read
      - Zone → DNS → Edit
@@ -19,7 +19,7 @@ Cloudflare → My Profile (top-right) → API Tokens
    `cloudflare-api-token` (overwrite the current value). External Secrets will
    sync within 1h, or `kubectl -n network-system delete externalsecret
    cloudflare-api-token` to force.
-4. (Later, optional) Create a second token `bjjeire-cache-purge`:
+4. (Later, optional) Create a second token `bjj-platform-cache-purge`:
    Zone → Cache Purge → Purge, same zone. Store under a new KV secret name when
    you want to wire the Flux purge provider.
 
@@ -328,7 +328,7 @@ If you do them in this order, nothing breaks:
 7. Security headers via Transform Rules
 8. Notifications
 9. Azure NSG restricting 80/443 to Cloudflare IP ranges — DONE in
-   bjjeire-terraform-azurerm-aks (`enable_cloudflare_origin_lockdown`,
+   bjj-platform-terraform-azurerm-aks (`enable_cloudflare_origin_lockdown`,
    default true, attached to the workload subnet). Verify it's applied with
    `nmap -p 443 <aks-public-ip>` from a non-Cloudflare IP.
 10. (Last, coordinated change) Authenticated Origin Pulls at Istio. Zone

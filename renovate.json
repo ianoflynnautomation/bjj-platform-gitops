@@ -40,14 +40,14 @@
   "customManagers": [
     {
       "customType": "regex",
-      "description": "Per-env bjj-eire umbrella chart pin (JSON6902 patch in overlay kustomization)",
+      "description": "Per-env bjj-platform umbrella chart pin (JSON6902 patch in overlay kustomization)",
       "managerFilePatterns": [
-        "/kubernetes/apps/overlays/.+/bjj-eire/kustomization\\.ya?ml$/"
+        "/kubernetes/apps/overlays/.+/bjj-platform/kustomization\\.ya?ml$/"
       ],
       "matchStrings": [
-        "kind:\\s*OCIRepository[\\s\\S]*?name:\\s*bjj-eire[\\s\\S]*?tag:\\s*[\"']?(?<currentValue>[^\"'\\s#]+)[\"']?"
+        "kind:\\s*OCIRepository[\\s\\S]*?name:\\s*bjj-platform[\\s\\S]*?tag:\\s*[\"']?(?<currentValue>[^\"'\\s#]+)[\"']?"
       ],
-      "depNameTemplate": "ianoflynnautomation/bjj-eire",
+      "depNameTemplate": "ianoflynnautomation/bjj-platform",
       "datasourceTemplate": "docker",
       "registryUrlTemplate": "https://ghcr.io",
       "versioningTemplate": "semver"
@@ -118,9 +118,9 @@
       "enabled": false
     },
     {
-      "description": "Base bjj-eire OCIRepository tag is a fallback only — overlays own the pin",
+      "description": "Base bjj-platform OCIRepository tag is a fallback only — overlays own the pin",
       "matchFileNames": [
-        "kubernetes/apps/base/bjj-eire/app/ocirepository.yaml"
+        "kubernetes/apps/base/bjj-platform/app/ocirepository.yaml"
       ],
       "enabled": false
     },
@@ -160,23 +160,23 @@
       "automerge": false
     },
     {
-      "description": "bjj-eire umbrella chart pins: per-env PRs, always require review (promotion gate)",
+      "description": "bjj-platform umbrella chart pins: per-env PRs, always require review (promotion gate)",
       "matchPackageNames": [
-        "ianoflynnautomation/bjj-eire",
-        "ghcr.io/ianoflynnautomation/bjj-eire"
+        "ianoflynnautomation/bjj-platform",
+        "ghcr.io/ianoflynnautomation/bjj-platform"
       ],
       "groupName": null,
       "additionalBranchPrefix": "{{packageFileDir}}-",
       "commitMessageSuffix": "({{packageFileDir}})",
       "automerge": false,
       "dependencyDashboardApproval": false,
-      "addLabels": ["bjj-eire-chart", "needs-promotion-review"]
+      "addLabels": ["bjj-platform-chart", "needs-promotion-review"]
     },
     {
       "description": "stg/prod overlay chart pins: never auto-merge",
       "matchFileNames": [
-        "kubernetes/apps/overlays/aks-bjjeire-stg-*/**",
-        "kubernetes/apps/overlays/aks-bjjeire-prod-*/**"
+        "kubernetes/apps/overlays/aks-bjj-platform-stg-*/**",
+        "kubernetes/apps/overlays/aks-bjj-platform-prod-*/**"
       ],
       "automerge": false,
       "addLabels": ["needs-promotion-review"]

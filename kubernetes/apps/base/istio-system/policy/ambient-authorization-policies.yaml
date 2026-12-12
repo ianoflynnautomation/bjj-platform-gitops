@@ -2,8 +2,8 @@
 apiVersion: security.istio.io/v1
 kind: AuthorizationPolicy
 metadata:
-  name: allow-ingress-to-bjjeire-app
-  namespace: bjjeire-app
+  name: allow-ingress-to-bjj-platform-app
+  namespace: bjj-platform-app
 spec:
   action: ALLOW
   rules:
@@ -15,20 +15,20 @@ spec:
 apiVersion: security.istio.io/v1
 kind: AuthorizationPolicy
 metadata:
-  name: allow-bjjeire-app-internal
-  namespace: bjjeire-app
+  name: allow-bjj-platform-app-internal
+  namespace: bjj-platform-app
 spec:
   action: ALLOW
   rules:
     - from:
         - source:
-            namespaces: ["bjjeire-app"]
+            namespaces: ["bjj-platform-app"]
 ---
 apiVersion: security.istio.io/v1
 kind: AuthorizationPolicy
 metadata:
-  name: allow-observability-to-bjjeire-app
-  namespace: bjjeire-app
+  name: allow-observability-to-bjj-platform-app
+  namespace: bjj-platform-app
 spec:
   action: ALLOW
   rules:

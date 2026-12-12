@@ -28,10 +28,10 @@ graph TD
 
     %% ============ 2. SOURCE REPOSITORIES ============
     subgraph Source_Repos["Source Repositories - github.com/ianoflynnautomation"]
-        APPREPO["bjjeire<br/>app code: api, frontend, seeder"]
-        CHARTREPO["bjjeire-deploy<br/>umbrella Helm chart bjj-eire"]
-        GITOPS["bjjeire-gitops<br/>fleet state repo, branch main"]
-        TFREPO["bjjeire-terraform-azurerm-aks<br/>bjjeire-terraform-gitops-flux-bootstrap"]
+        APPREPO["bjj-platform<br/>app code: api, frontend, seeder"]
+        CHARTREPO["bjj-platform-deploy<br/>umbrella Helm chart bjj-platform"]
+        GITOPS["bjj-platform-gitops<br/>fleet state repo, branch main"]
+        TFREPO["bjj-platform-terraform-azurerm-aks<br/>bjjeire-terraform-gitops-flux-bootstrap"]
     end
 
     %% ============ 3. CI LAYER ============
@@ -44,19 +44,19 @@ graph TD
 
     %% ============ 4. ARTIFACT REGISTRY ============
     subgraph GHCR["GHCR - GitHub Container Registry, immutable tags"]
-        IMG[("Container images<br/>bjjeire-api, bjjeire-frontend, bjjeire-seeder<br/>tag pattern vX.Y.Z")]
-        CHART[("OCI Helm chart<br/>oci://ghcr.io/ianoflynnautomation/bjj-eire<br/>tag pinned per overlay")]
+        IMG[("Container images<br/>bjj-platform-api, bjj-platform-frontend, bjj-platform-seeder<br/>tag pattern vX.Y.Z")]
+        CHART[("OCI Helm chart<br/>oci://ghcr.io/ianoflynnautomation/bjj-platform<br/>tag pinned per overlay")]
     end
 
     %% ============ 5. GITOPS STATE REPO ============
     subgraph GitOps_Repo["Fleet State Repo - kubernetes/ tree on branch main"]
         BASE["apps/base<br/>env-agnostic ks.yaml, helmrelease.yaml, ocirepository.yaml"]
-        CLDEV["clusters/aks-bjjeire-dev-sdc-01/ks.yaml"]
-        CLSTG["clusters/aks-bjjeire-stg-sdc-01/ks.yaml"]
-        CLPRD["clusters/aks-bjjeire-prod-sdc-01/ks.yaml"]
-        OVDEV["overlays/aks-bjjeire-dev-sdc-01<br/>helmrelease-images.yaml with imagepolicy setters"]
-        OVSTG["overlays/aks-bjjeire-stg-sdc-01<br/>helmrelease-images.yaml, manual pins"]
-        OVPRD["overlays/aks-bjjeire-prod-sdc-01<br/>helmrelease-images.yaml, manual pins"]
+        CLDEV["clusters/aks-bjj-platform-dev-sdc-01/ks.yaml"]
+        CLSTG["clusters/aks-bjj-platform-stg-sdc-01/ks.yaml"]
+        CLPRD["clusters/aks-bjj-platform-prod-sdc-01/ks.yaml"]
+        OVDEV["overlays/aks-bjj-platform-dev-sdc-01<br/>helmrelease-images.yaml with imagepolicy setters"]
+        OVSTG["overlays/aks-bjj-platform-stg-sdc-01<br/>helmrelease-images.yaml, manual pins"]
+        OVPRD["overlays/aks-bjj-platform-prod-sdc-01<br/>helmrelease-images.yaml, manual pins"]
         BASE --> OVDEV
         BASE --> OVSTG
         BASE --> OVPRD
@@ -69,40 +69,40 @@ graph TD
     RENOVATE["Renovate bot<br/>chart tag and GitHub Action PRs"]
 
     %% ============ 7. DEV CLUSTER ============
-    subgraph AKS_Dev["AKS Cluster - aks-bjjeire-dev-sdc-01"]
+    subgraph AKS_Dev["AKS Cluster - aks-bjj-platform-dev-sdc-01"]
         subgraph FluxDev["flux-system - Flux CD v2 plus Flux Operator"]
             SRCD["source-controller"]
             KUSD["kustomize-controller"]
             HELD["helm-controller"]
             IRCD["image-reflector and<br/>image-automation controllers"]
-            NOTD["notification-controller<br/>Receiver bjj-eire-prs"]
+            NOTD["notification-controller<br/>Receiver bjj-platform-prs"]
             RSTD["resourceset-controller<br/>preview factory"]
         end
         PLATD["Platform: istio ambient, gateway-api, external-secrets,<br/>cert-manager, external-dns, cloudflare-tunnel, kyverno, ARC runners"]
-        APPD["namespace bjjeire-app<br/>HelmRelease bjj-eire: api, frontend, seeder, mongodb"]
+        APPD["namespace bjj-platform-app<br/>HelmRelease bjj-platform: api, frontend, seeder, mongodb"]
         PREVD["Ephemeral namespaces pr-id and sha-id<br/>TTL 2h and 4h, dev only"]
     end
 
     %% ============ 8. STAGING CLUSTER ============
-    subgraph AKS_Staging["AKS Cluster - aks-bjjeire-stg-sdc-01"]
+    subgraph AKS_Staging["AKS Cluster - aks-bjj-platform-stg-sdc-01"]
         subgraph FluxStg["flux-system - Flux CD v2"]
             SRCS["source-controller"]
             KUSS["kustomize-controller"]
             HELS["helm-controller"]
         end
         PLATS["Platform plus full observability:<br/>prometheus, grafana, loki, tempo, otel, kiali"]
-        APPS["namespace bjjeire-app<br/>HelmRelease bjj-eire, manually pinned tags"]
+        APPS["namespace bjj-platform-app<br/>HelmRelease bjj-platform, manually pinned tags"]
     end
 
     %% ============ 9. PRODUCTION CLUSTER ============
-    subgraph AKS_Prod["AKS Cluster - aks-bjjeire-prod-sdc-01"]
+    subgraph AKS_Prod["AKS Cluster - aks-bjj-platform-prod-sdc-01"]
         subgraph FluxPrd["flux-system - Flux CD v2"]
             SRCP["source-controller"]
             KUSP["kustomize-controller"]
             HELP["helm-controller"]
         end
         PLATP["Platform, cost gated:<br/>tempo and kiali disabled by overlay patch"]
-        APPP["namespace bjjeire-app<br/>HelmRelease bjj-eire, manually pinned tags"]
+        APPP["namespace bjj-platform-app<br/>HelmRelease bjj-platform, manually pinned tags"]
     end
 
     %% ============ 10. AZURE PLATFORM ============
@@ -213,7 +213,7 @@ graph TD
 
 ### Step 0 — Infrastructure, outside GitOps
 
-`bjjeire-terraform-azurerm-aks` provisions the three AKS clusters, the
+`bjj-platform-terraform-azurerm-aks` provisions the three AKS clusters, the
 user-assigned identity, Workload Identity / OIDC, and Key Vault.
 `bjjeire-terraform-gitops-flux-bootstrap` bootstraps Flux and seeds the
 `cluster-config` and `workload-identity-config` ConfigMaps.
@@ -226,8 +226,8 @@ string is a bootstrap gap in that repo, not a missing default here — see
 
 | Train | Repo | Trigger | Artifact |
 |---|---|---|---|
-| Images | `bjjeire` | semver release tag | `ghcr.io/…/bjjeire-api`, `-frontend`, `-seeder` at `vX.Y.Z` |
-| Chart | `bjjeire-deploy` | release-please tag | `oci://ghcr.io/…/bjj-eire` |
+| Images | `bjj-platform` | semver release tag | `ghcr.io/…/bjj-platform-api`, `-frontend`, `-seeder` at `vX.Y.Z` |
+| Chart | `bjj-platform-deploy` | release-please tag | `oci://ghcr.io/…/bjj-platform` |
 
 The two trains are independent: an image bump never requires a chart bump, and
 the reverse holds too
@@ -239,10 +239,10 @@ the reverse holds too
 selects by semver range — `>=0.1.0 <1.0.0` for api and seeder, `>=0.1.30 <1.0.0`
 for frontend. `ImageUpdateAutomation` runs every **30m**, rewrites the
 `$imagepolicy` setter comments, and commits straight to `main` as `Flux Bot` at
-`./kubernetes/apps/overlays/${CLUSTER_ID}/bjj-eire`.
+`./kubernetes/apps/overlays/${CLUSTER_ID}/bjj-platform`.
 
 Automation is enabled from the **dev overlay only** —
-`kubernetes/apps/overlays/aks-bjjeire-dev-sdc-01/kustomization.yaml` holds the
+`kubernetes/apps/overlays/aks-bjj-platform-dev-sdc-01/kustomization.yaml` holds the
 single reference to `image-automation/ks.yaml`. That enablement, not the
 presence or absence of setter comments, is what keeps stg and prod manual.
 
@@ -291,13 +291,13 @@ Environments differ by **what the overlay lists**, not by branch:
 `dependsOn` fixes rollout order —
 `gateway-api → istio-base → istio-cni → istiod → {ztunnel, egress, policies, gateway-config}`
 and `external-secrets → external-secrets-stores → …`. `external-secrets-stores`
-is the shared hinge: cert-manager, cloudflare-tunnel, `bjj-eire`, the preview
+is the shared hinge: cert-manager, cloudflare-tunnel, `bjj-platform`, the preview
 factory and the ARC controller all wait on it, so a stale Azure identity stalls
 all of them at once
 ([ADR-0008](../adr/0008-secrets-via-external-secrets-and-workload-identity.md)).
 
-`helm-controller` reconciles `HelmRelease/bjj-eire` in `bjjeire-app` against
-`OCIRepository/bjj-eire` (interval 5m, tag pinned independently per overlay).
+`helm-controller` reconciles `HelmRelease/bjj-platform` in `bjj-platform-app` against
+`OCIRepository/bjj-platform` (interval 5m, tag pinned independently per overlay).
 Kubelet pulls images with `ghcr-pull-secret`; ESO syncs Key Vault secrets on a
 1h refresh.
 
@@ -307,7 +307,7 @@ from the cluster.**
 ### Rollback
 
 `git revert` on `main` and let Flux reconcile. Break-glass is
-`flux suspend hr bjj-eire -n bjjeire-app` → fix the pin in Git → `flux resume`.
+`flux suspend hr bjj-platform -n bjj-platform-app` → fix the pin in Git → `flux resume`.
 Full sequence in [operations.md](../operations.md).
 
 ---
@@ -323,17 +323,17 @@ graph LR
     end
 
     subgraph FluxSys["AKS dev - namespace flux-system"]
-        RCV["Receiver bjj-eire-prs<br/>type github, HMAC secret"]
-        RCVO["Receiver bjj-eire-preview-oidc<br/>generic-oidc, repo claim validated"]
-        RSIP["ResourceSetInputProvider bjj-eire-prs<br/>GitHubPullRequest, filter.limit 3<br/>reconcileEvery 1m fallback"]
-        STAT["Static ResourceSetInputProvider<br/>label bjjeire.io/sha-env=true<br/>applied by CI, not in Git"]
-        RS["ResourceSet bjj-eire-previews<br/>steps: namespace then release"]
+        RCV["Receiver bjj-platform-prs<br/>type github, HMAC secret"]
+        RCVO["Receiver bjj-platform-preview-oidc<br/>generic-oidc, repo claim validated"]
+        RSIP["ResourceSetInputProvider bjj-platform-prs<br/>GitHubPullRequest, filter.limit 3<br/>reconcileEvery 1m fallback"]
+        STAT["Static ResourceSetInputProvider<br/>label bjj-platform.io/sha-env=true<br/>applied by CI, not in Git"]
+        RS["ResourceSet bjj-platform-previews<br/>steps: namespace then release"]
     end
 
     subgraph EnvNs["Generated namespace pr-id or sha-id"]
         NS["Namespace plus ResourceQuota plus LimitRange<br/>labels: ambient dataplane, gateway-access true"]
         ES["ExternalSecret from Azure Key Vault"]
-        HR["HelmRelease bjj-eire<br/>values from copied ConfigMap"]
+        HR["HelmRelease bjj-platform<br/>values from copied ConfigMap"]
         PODS["API plus frontend plus mongodb pods"]
     end
 
@@ -342,7 +342,7 @@ graph LR
         KYVC["Kyverno cleanup policies<br/>janitor/ttl 2h PR, 4h SHA"]
     end
 
-    OCI[("OCIRepository bjj-eire<br/>in namespace bjjeire-app")]
+    OCI[("OCIRepository bjj-platform<br/>in namespace bjj-platform-app")]
 
     PR -->|"1a. webhook event pull_request"| RCV
     MAIN -->|"1b. workflow run"| GHA
@@ -379,7 +379,7 @@ silently enable previews there
 
 Object-level detail — ResourceSet steps, input schema, RBAC, the parallel
 `sha-env/manifests.yaml` kubectl template and its ConfigMap trap — is in
-[bjj-eire-preview.md](../bjj-eire-preview.md).
+[bjj-platform-preview.md](../bjj-platform-preview.md).
 
 ---
 

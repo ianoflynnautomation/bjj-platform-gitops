@@ -5,7 +5,7 @@ This repo uses a **hybrid** model: Flux owns **dev app image tags**; Renovate (a
 ## Two release trains
 
 ```
-BjjEire (app code)                    bjjeire-deploy (charts)
+bjj-platform (app code)                bjj-platform-deploy (charts)
    │                                       │
    │ release tags → GHCR images            │ release tags → GHCR OCI charts
    ▼                                       ▼
@@ -17,7 +17,7 @@ ImageUpdateAutomation (dev only)           Renovate PRs + human promotion
 
 | What | Owner | Mechanism | Environments |
 |------|--------|-----------|--------------|
-| App image tags (`bjjeire-api`, `frontend`, `seeder`) | **Flux Image Automation** | `$imagepolicy` markers → commit to `main` | **dev only** |
+| App image tags (`bjj-platform-api`, `frontend`, `seeder`) | **Flux Image Automation** | `$imagepolicy` markers → commit to `main` | **dev only** |
 | Umbrella + infra **OCI chart** tags | **Renovate** (+ humans) | PRs via `.github/workflows/renovate.yaml` | All envs; stg/prod need promotion review |
 | GitHub Actions | **Renovate** | PRs | Repo-wide |
 
@@ -35,9 +35,9 @@ ImageUpdateAutomation (dev only)           Renovate PRs + human promotion
 
 Example app chart (base default; overlays override tag):
 
-- URL: `oci://ghcr.io/ianoflynnautomation/bjj-eire`
-- Pin: `spec.ref.tag` on the `OCIRepository` named `bjj-eire`
-- Overlay path: `kubernetes/apps/overlays/<env>/bjj-eire/kustomization.yaml`
+- URL: `oci://ghcr.io/ianoflynnautomation/bjj-platform`
+- Pin: `spec.ref.tag` on the `OCIRepository` named `bjj-platform`
+- Overlay path: `kubernetes/apps/overlays/<env>/bjj-platform/kustomization.yaml`
 
 ### Per-environment chart pins
 
@@ -52,8 +52,8 @@ To promote a chart:
 
    ```bash
    flux reconcile source git flux-system
-   flux reconcile source oci bjj-eire -n bjjeire-app
-   flux reconcile hr bjj-eire -n bjjeire-app --with-source
+   flux reconcile source oci bjj-platform -n bjj-platform-app
+   flux reconcile hr bjj-platform -n bjj-platform-app --with-source
    ```
 
 ### Renovate
@@ -70,11 +70,11 @@ To promote a chart:
 
 ### Dev (automated)
 
-- Resources live under `kubernetes/apps/base/bjj-eire/image-automation/` (enabled from the **dev** overlay).
+- Resources live under `kubernetes/apps/base/bjj-platform/image-automation/` (enabled from the **dev** overlay).
 - Dev image patch file uses setters, e.g. `helmrelease-images.yaml`:
 
   ```yaml
-  tag: v0.1.15 # {"$imagepolicy": "bjjeire-app:bjjeire-api:tag"}
+  tag: v0.1.15 # {"$imagepolicy": "bjj-platform-app:bjj-platform-api:tag"}
   ```
 
 - `ImageUpdateAutomation` commits updated tags to `main` under the dev overlay path (strategy: Setters).
@@ -112,10 +112,10 @@ To promote a chart:
 **Break-glass (example for app HelmRelease):**
 
 ```bash
-flux suspend helmrelease bjj-eire -n bjjeire-app
+flux suspend helmrelease bjj-platform -n bjj-platform-app
 # Fix pin/tag in Git, merge, then:
-flux resume helmrelease bjj-eire -n bjjeire-app
-flux reconcile hr bjj-eire -n bjjeire-app --with-source
+flux resume helmrelease bjj-platform -n bjj-platform-app
+flux reconcile hr bjj-platform -n bjj-platform-app --with-source
 ```
 
 Document break-glass actions in the incident notes; restore Git as source of truth ASAP.
@@ -126,4 +126,4 @@ Document break-glass actions in the incident notes; restore Git as source of tru
 
 - [Deploy](deploy.md)
 - [Operations](operations.md)
-- [bjj-eire.md](bjj-eire.md) — image-automation object map and overlay matrix
+- [bjj-platform.md](bjj-platform.md) — image-automation object map and overlay matrix

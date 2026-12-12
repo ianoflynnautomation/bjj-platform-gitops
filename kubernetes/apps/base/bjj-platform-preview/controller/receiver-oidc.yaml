@@ -1,0 +1,23 @@
+---
+apiVersion: notification.toolkit.fluxcd.io/v1
+kind: Receiver
+metadata:
+  name: bjj-platform-preview-oidc
+  namespace: flux-system
+spec:
+  type: generic-oidc
+  oidcProviders:
+    - issuerURL: https://token.actions.githubusercontent.com
+      audience: notification-controller
+      validations:
+        - expression: "claims.repository == 'ianoflynnautomation/bjj-platform'"
+          message: "repository not allowed"
+  resources:
+    - apiVersion: fluxcd.controlplane.io/v1
+      kind: ResourceSetInputProvider
+      name: bjj-platform-prs
+      namespace: flux-system
+    - apiVersion: fluxcd.controlplane.io/v1
+      kind: ResourceSet
+      name: bjj-platform-previews
+      namespace: flux-system

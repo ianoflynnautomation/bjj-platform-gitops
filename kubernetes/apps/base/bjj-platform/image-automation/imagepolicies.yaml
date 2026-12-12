@@ -1,0 +1,50 @@
+---
+apiVersion: image.toolkit.fluxcd.io/v1
+kind: ImagePolicy
+metadata:
+  name: bjj-platform-api
+  namespace: bjj-platform-app
+spec:
+  imageRepositoryRef:
+    name: bjj-platform-api
+    namespace: bjj-platform-app
+  filterTags:
+    pattern: '^v(?P<version>[0-9]+\.[0-9]+\.[0-9]+)$'
+    extract: "$version"
+  policy:
+    semver:
+      range: ">=0.1.0 <1.0.0"
+
+---
+apiVersion: image.toolkit.fluxcd.io/v1
+kind: ImagePolicy
+metadata:
+  name: bjj-platform-frontend
+  namespace: bjj-platform-app
+spec:
+  imageRepositoryRef:
+    name: bjj-platform-frontend
+    namespace: bjj-platform-app
+  filterTags:
+    pattern: '^v(?P<version>[0-9]+\.[0-9]+\.[0-9]+)$'
+    extract: "$version"
+  policy:
+    semver:
+      range: ">=0.1.30 <1.0.0"
+
+---
+apiVersion: image.toolkit.fluxcd.io/v1
+kind: ImagePolicy
+metadata:
+  name: bjj-platform-seeder
+  namespace: bjj-platform-app
+spec:
+  imageRepositoryRef:
+    name: bjj-platform-seeder
+    namespace: bjj-platform-app
+  filterTags:
+    pattern: '^v(?P<version>[0-9]+\.[0-9]+\.[0-9]+)$'
+    extract: "$version"
+  policy:
+    semver:
+      range: ">=0.1.0 <1.0.0"

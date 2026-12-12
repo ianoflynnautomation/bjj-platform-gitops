@@ -1,6 +1,6 @@
-# Flux CD Hard Engineering Rules (bjjeire-gitops)
+# Flux CD Hard Engineering Rules (bjj-platform-gitops)
 
-Load this file before generating or editing Flux YAML in this repository. Stack maps live in `docs/bjj-eire.md` and `docs/bjj-eire-preview.md`. Generic Flux field indexes live in `skills/gitops-knowledge/assets/schemas/` — grep those; do not invent fields or apiVersions.
+Load this file before generating or editing Flux YAML in this repository. Stack maps live in `docs/bjj-platform.md` and `docs/bjj-platform-preview.md`. Generic Flux field indexes live in `skills/gitops-knowledge/assets/schemas/` — grep those; do not invent fields or apiVersions.
 
 ---
 
@@ -29,7 +29,7 @@ If a field is not in the matching `skills/gitops-knowledge/assets/schemas/*.fiel
 
 After any YAML change, before presenting it as done:
 
-1. `kustomize build` the **cluster overlay(s)** you touched (`kubernetes/apps/overlays/aks-bjjeire-{dev,stg,prod}-sdc-01`).
+1. `kustomize build` the **cluster overlay(s)** you touched (`kubernetes/apps/overlays/aks-bjj-platform-{dev,stg,prod}-sdc-01`).
 2. Run `.agent/validate.sh` (wraps `scripts/validate.sh`).
 3. If `flux` is installed and supports `schema validate`, run it on the changed files.
 
@@ -71,7 +71,7 @@ Substitution: when a file uses `${CLUSTER_DOMAIN}` or other cluster vars, the **
 | External-secrets KS chain | `5m` (keep) |
 | `OCIRepository` (app charts) | `5m` |
 | `OCIRepository` / platform HelmRelease | `1h` common |
-| App `HelmRelease` `bjj-eire` | `15m` |
+| App `HelmRelease` `bjj-platform` | `15m` |
 | Preview generated `HelmRelease` | `5m` |
 | `ImageRepository` | `5m` |
 | `ImageUpdateAutomation` | `30m` |
@@ -83,7 +83,7 @@ Never `ref.tag: latest` or unpinned `branch: main` on a production OCI/Helm sour
 ## 5. Resource organization
 
 - Keep **Sources** (`OCIRepository`, `HelmRepository`, `GitRepository`) in `ocirepository.yaml` / `repositories/`, separate from reconcilers (`ks.yaml`, `helmrelease.yaml`).
-- Flux system CRs (`Kustomization`, `ResourceSet`, `Receiver`) live in `flux-system` unless a sibling is namespaced with the workload (`OCIRepository`/`HelmRelease` for `bjj-eire` are in `bjjeire-app`).
+- Flux system CRs (`Kustomization`, `ResourceSet`, `Receiver`) live in `flux-system` unless a sibling is namespaced with the workload (`OCIRepository`/`HelmRelease` for `bjj-platform` are in `bjj-platform-app`).
 - Overlay `kustomization.yaml` **selects** which base `ks.yaml` files a cluster runs. Enabling an app = adding that `ks.yaml` reference. Do not apply base paths by hand.
 
 Do not overlap Flux Kustomization `spec.path` trees. One owner per object.
@@ -98,7 +98,7 @@ Patterns already in this repo (all valid):
 
 | Stack | Install / upgrade |
 |-------|-------------------|
-| `bjj-eire` app HR | `install.remediation.retries: 3` + `upgrade.remediation` retries `3`, `remediateLastFailure: true`, `strategy: rollback` |
+| `bjj-platform` app HR | `install.remediation.retries: 3` + `upgrade.remediation` retries `3`, `remediateLastFailure: true`, `strategy: rollback` |
 | Most platform HRs | `install.strategy.name: RetryOnFailure` **and** `upgrade.remediation` rollback |
 | Preview ResourceSet HR | `install`/`upgrade` `strategy.name: RetryOnFailure` only |
 
@@ -115,8 +115,8 @@ Also required on new app/platform HRs unless the sibling omits them:
 
 - `kubernetes/apps/base/` is shared. Use `${VARIABLE}` from `cluster-config` / `workload-identity-config`. No cluster hostnames, replica counts that differ per env, or WI client IDs hardcoded in base.
 - Env deltas belong in `kubernetes/apps/overlays/<cluster>/`.
-- Chart version pins: overlay JSON patch on `OCIRepository.spec.ref.tag`. The cluster overlay rewrites Flux Kustomization `bjj-eire.spec.path` to that overlay directory.
-- `$imagepolicy` markers + `bjj-eire-image-automation` KS: **dev overlay only**. Do not reference `image-automation/ks.yaml` from stg/prod. Do not let Renovate own `helmrelease-images.yaml`.
+- Chart version pins: overlay JSON patch on `OCIRepository.spec.ref.tag`. The cluster overlay rewrites Flux Kustomization `bjj-platform.spec.path` to that overlay directory.
+- `$imagepolicy` markers + `bjj-platform-image-automation` KS: **dev overlay only**. Do not reference `image-automation/ks.yaml` from stg/prod. Do not let Renovate own `helmrelease-images.yaml`.
 
 ---
 
@@ -134,14 +134,14 @@ Also required on new app/platform HRs unless the sibling omits them:
 
 ## 9. Preview / test factory
 
-Canonical map: `docs/bjj-eire-preview.md`.
+Canonical map: `docs/bjj-platform-preview.md`.
 
-- Reference `bjj-eire-preview/ks.yaml` **only** from `aks-bjjeire-dev-sdc-01`.
+- Reference `bjj-platform-preview/ks.yaml` **only** from `aks-bjj-platform-dev-sdc-01`.
 - Non-dev clusters must keep Kyverno `ClusterPolicy/deny-ephemeral-envs`. Dev is the overlay that deletes it.
 - ResourceSet templates use `<< inputs.field >>`, not Helm `{{ }}` (ESO templates inside the same YAML already use `{{ }}`).
 - New generated kinds: update `controller/resourceset.yaml`, ClusterRole `flux-preview`, and `sha-env/manifests.yaml` in the **same change** if that template remains.
-- SHA envs: Static `ResourceSetInputProvider` labeled `bjjeire.io/sha-env=true`. Do not delete the namespace while the provider exists.
-- Parent KS `bjj-eire-preview`: keep `wait: false`. ResourceSet `wait: true`.
+- SHA envs: Static `ResourceSetInputProvider` labeled `bjj-platform.io/sha-env=true`. Do not delete the namespace while the provider exists.
+- Parent KS `bjj-platform-preview`: keep `wait: false`. ResourceSet `wait: true`.
 
 ---
 
@@ -174,7 +174,7 @@ Canonical map: `docs/bjj-eire-preview.md`.
 
 ## 12. Execution workflow
 
-1. **Inspect** — read this file; read the stack doc if the path is `bjj-eire` or `bjj-eire-preview`; read the target overlay `kustomization.yaml` and a sibling `ks.yaml` / `helmrelease.yaml`.
+1. **Inspect** — read this file; read the stack doc if the path is `bjj-platform` or `bjj-platform-preview`; read the target overlay `kustomization.yaml` and a sibling `ks.yaml` / `helmrelease.yaml`.
 2. **Draft** — match local conventions; substituteFrom where `${VARS}` appear.
 3. **Validate** — `.agent/validate.sh` and `kustomize build` of affected overlays.
 4. **Respond** — YAML (or the patch), rationale tied to a rule or sibling file, and verification commands.

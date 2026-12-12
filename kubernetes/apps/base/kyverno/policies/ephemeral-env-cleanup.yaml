@@ -3,10 +3,10 @@
 # once they age past their janitor/ttl annotation. This is the safety net for
 # when the env-deploy.yml destroy job is skipped (cancelled run, runner outage).
 #
-# Match key is the bjjeire.io/ephemeral=true label that env-deploy renders onto
-# every ephemeral namespace (see bjjeire-tests .github/k8s/env/manifests.tpl.yaml)
+# Match key is the bjj-platform.io/ephemeral=true label that env-deploy renders onto
+# every ephemeral namespace (see bjj-platform-tests .github/k8s/env/manifests.tpl.yaml)
 # — the same marker env-deploy's destroy guard trusts. Long-lived namespaces
-# (bjjeire-app, observability, …) don't carry it and are never touched.
+# (bjj-platform-app, observability, …) don't carry it and are never touched.
 apiVersion: kyverno.io/v2
 kind: ClusterCleanupPolicy
 metadata:
@@ -19,16 +19,16 @@ spec:
             - Namespace
           selector:
             matchLabels:
-              bjjeire.io/ephemeral: "true"
+              bjj-platform.io/ephemeral: "true"
   exclude:
     any:
       - resources:
           selector:
             matchLabels:
-              bjjeire.io/sha-env: "true"
+              bjj-platform.io/sha-env: "true"
       - resources:
           annotations:
-            bjjeire.io/sha-env: "true"
+            bjj-platform.io/sha-env: "true"
   conditions:
     all:
       - key: "{{ time_diff('{{target.metadata.creationTimestamp}}', time_now_utc('')) }}"
@@ -53,7 +53,7 @@ spec:
             - flux-system
           selector:
             matchLabels:
-              bjjeire.io/sha-env: "true"
+              bjj-platform.io/sha-env: "true"
   conditions:
     all:
       - key: "{{ time_diff('{{target.metadata.creationTimestamp}}', time_now_utc('')) }}"

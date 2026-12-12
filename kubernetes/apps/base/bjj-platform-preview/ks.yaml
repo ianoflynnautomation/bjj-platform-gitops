@@ -1,0 +1,36 @@
+---
+apiVersion: kustomize.toolkit.fluxcd.io/v1
+kind: Kustomization
+metadata:
+  name: bjj-platform-preview
+  namespace: flux-system
+spec:
+  interval: 10m
+  retryInterval: 1m
+  timeout: 5m
+  path: "./kubernetes/apps/base/bjj-platform-preview/controller"
+  prune: true
+  # Factory health only. wait:true would also wait on ResourceSet Ready, and the
+  # ResourceSet stays InProgress while any generated PR HelmRelease is installing.
+  # CI (flux-wait-helmrelease) owns per-preview Ready.
+  wait: false
+  healthChecks:
+    - apiVersion: fluxcd.controlplane.io/v1
+      kind: ResourceSetInputProvider
+      name: bjj-platform-prs
+      namespace: flux-system
+    - apiVersion: notification.toolkit.fluxcd.io/v1
+      kind: Receiver
+      name: bjj-platform-prs
+      namespace: flux-system
+  sourceRef:
+    kind: GitRepository
+    name: flux-system
+  dependsOn:
+    - name: external-secrets-stores
+  targetNamespace: flux-system
+  postBuild:
+    substituteFrom:
+      - kind: ConfigMap
+        name: cluster-config
+        optional: false

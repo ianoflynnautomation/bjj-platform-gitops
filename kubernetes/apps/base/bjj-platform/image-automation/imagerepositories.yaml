@@ -1,0 +1,35 @@
+---
+apiVersion: image.toolkit.fluxcd.io/v1
+kind: ImageRepository
+metadata:
+  name: bjj-platform-api
+  namespace: bjj-platform-app
+spec:
+  image: ghcr.io/ianoflynnautomation/bjj-platform-api
+  interval: 5m
+  secretRef:
+    name: ghcr-pull-secret
+
+---
+apiVersion: image.toolkit.fluxcd.io/v1
+kind: ImageRepository
+metadata:
+  name: bjj-platform-frontend
+  namespace: bjj-platform-app
+spec:
+  image: ghcr.io/ianoflynnautomation/bjj-platform-frontend
+  interval: 5m
+  secretRef:
+    name: ghcr-pull-secret
+
+---
+apiVersion: image.toolkit.fluxcd.io/v1
+kind: ImageRepository
+metadata:
+  name: bjj-platform-seeder
+  namespace: bjj-platform-app
+spec:
+  image: ghcr.io/ianoflynnautomation/bjj-platform-seeder
+  interval: 5m
+  secretRef:
+    name: ghcr-pull-secret

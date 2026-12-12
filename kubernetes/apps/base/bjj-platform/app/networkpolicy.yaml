@@ -1,0 +1,302 @@
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: default-deny-all
+  namespace: bjj-platform-app
+spec:
+  podSelector: {}
+  policyTypes:
+    - Ingress
+    - Egress
+
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: allow-dns-egress
+  namespace: bjj-platform-app
+spec:
+  podSelector: {}
+  policyTypes:
+    - Egress
+  egress:
+    - to:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: kube-system
+      ports:
+        - protocol: UDP
+          port: 53
+        - protocol: TCP
+          port: 53
+
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: allow-frontend-ingress-from-gateway
+  namespace: bjj-platform-app
+spec:
+  podSelector:
+    matchLabels:
+      app.kubernetes.io/name: bjj-frontend
+  policyTypes:
+    - Ingress
+  ingress:
+    - from:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: istio-ingress
+      ports:
+        - protocol: TCP
+          port: 80
+        - protocol: TCP
+          port: 443
+        - protocol: TCP
+          port: 15008
+
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: allow-api-ingress-from-gateway-and-frontend
+  namespace: bjj-platform-app
+spec:
+  podSelector:
+    matchLabels:
+      app.kubernetes.io/name: bjj-api
+  policyTypes:
+    - Ingress
+  ingress:
+    - from:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: istio-ingress
+        - podSelector:
+            matchLabels:
+              app.kubernetes.io/name: bjj-frontend
+      ports:
+        - protocol: TCP
+          port: 8080
+        - protocol: TCP
+          port: 15008
+
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: allow-mongodb-ingress-from-api
+  namespace: bjj-platform-app
+spec:
+  podSelector:
+    matchLabels:
+      app.kubernetes.io/name: bjj-mongodb
+  policyTypes:
+    - Ingress
+  ingress:
+    - from:
+        - podSelector:
+            matchLabels:
+              app.kubernetes.io/name: bjj-api
+        - podSelector:
+            matchLabels:
+              app.kubernetes.io/name: bjj-platform-seeder
+        - podSelector:
+            matchLabels:
+              app.kubernetes.io/name: bjj-mongodb
+              app.kubernetes.io/component: exporter
+      ports:
+        - protocol: TCP
+          port: 27017
+        - protocol: TCP
+          port: 15008
+
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: allow-frontend-egress-to-api
+  namespace: bjj-platform-app
+spec:
+  podSelector:
+    matchLabels:
+      app.kubernetes.io/name: bjj-frontend
+  policyTypes:
+    - Egress
+  egress:
+    - to:
+        - podSelector:
+            matchLabels:
+              app.kubernetes.io/name: bjj-api
+      ports:
+        - protocol: TCP
+          port: 8080
+        - protocol: TCP
+          port: 15008
+
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: allow-api-egress-to-mongodb
+  namespace: bjj-platform-app
+spec:
+  podSelector:
+    matchLabels:
+      app.kubernetes.io/name: bjj-api
+  policyTypes:
+    - Egress
+  egress:
+    - to:
+        - podSelector:
+            matchLabels:
+              app.kubernetes.io/name: bjj-mongodb
+      ports:
+        - protocol: TCP
+          port: 27017
+        - protocol: TCP
+          port: 15008
+
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: allow-seeder-egress-to-mongodb
+  namespace: bjj-platform-app
+spec:
+  podSelector:
+    matchLabels:
+      app.kubernetes.io/name: bjj-platform-seeder
+  policyTypes:
+    - Egress
+  egress:
+    - to:
+        - podSelector:
+            matchLabels:
+              app.kubernetes.io/name: bjj-mongodb
+      ports:
+        - protocol: TCP
+          port: 27017
+        - protocol: TCP
+          port: 15008
+
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: allow-api-egress-internet
+  namespace: bjj-platform-app
+spec:
+  podSelector:
+    matchLabels:
+      app.kubernetes.io/name: bjj-api
+  policyTypes:
+    - Egress
+  egress:
+    - to:
+        - ipBlock:
+            cidr: 0.0.0.0/0
+            except:
+              - 169.254.0.0/16
+              - 10.0.0.0/8
+              - 172.16.0.0/12
+              - 192.168.0.0/16
+      ports:
+        - protocol: TCP
+          port: 443
+
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: allow-api-metrics-ingress-from-observability
+  namespace: bjj-platform-app
+spec:
+  podSelector:
+    matchLabels:
+      app.kubernetes.io/name: bjj-api
+  policyTypes:
+    - Ingress
+  ingress:
+    - from:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: observability
+      ports:
+        - protocol: TCP
+          port: 8080
+        - protocol: TCP
+          port: 15008
+
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: allow-mongodb-exporter-egress
+  namespace: bjj-platform-app
+spec:
+  podSelector:
+    matchLabels:
+      app.kubernetes.io/name: bjj-mongodb
+      app.kubernetes.io/component: exporter
+  policyTypes:
+    - Egress
+  egress:
+    - to:
+        - podSelector:
+            matchLabels:
+              app.kubernetes.io/name: bjj-mongodb
+              app.kubernetes.io/component: mongodb
+      ports:
+        - protocol: TCP
+          port: 27017
+        - protocol: TCP
+          port: 15008
+
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: allow-mongodb-metrics-ingress-from-observability
+  namespace: bjj-platform-app
+spec:
+  podSelector:
+    matchLabels:
+      app.kubernetes.io/name: bjj-mongodb
+      app.kubernetes.io/component: exporter
+  policyTypes:
+    - Ingress
+  ingress:
+    - from:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: observability
+      ports:
+        - protocol: TCP
+          port: 9216
+        - protocol: TCP
+          port: 15008
+
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: allow-api-egress-to-otel-collector
+  namespace: bjj-platform-app
+spec:
+  podSelector:
+    matchLabels:
+      app.kubernetes.io/name: bjj-api
+  policyTypes:
+    - Egress
+  egress:
+    - to:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: observability
+      ports:
+        - protocol: TCP
+          port: 4318
+        - protocol: TCP
+          port: 15008

@@ -65,10 +65,10 @@ Phases 3–5 after a quiet week on stg.
 
 | Layer | What exists | Delivery today |
 |---|---|---|
-| Infra | AKS via Azure Verified Module, user-assigned identity, Workload Identity, OIDC, 1–3 × `Standard_D2ps_v6` apps pool (`bjjeire-terraform-azurerm-aks`) | Terraform only. **No AKS Istio add-on.** |
+| Infra | AKS via Azure Verified Module, user-assigned identity, Workload Identity, OIDC, 1–3 × `Standard_D2ps_v6` apps pool (`bjj-platform-terraform-azurerm-aks`) | Terraform only. **No AKS Istio add-on.** |
 | Platform | Flux v2, Helm Istio **1.29 ambient**, Gateway API ingress, ESO → Key Vault, Kyverno | Git is the only write path ([ADR-0001](adr/0001-flux-reconciles-git-is-the-only-write-path.md)) |
-| App | Umbrella HelmRelease `bjj-eire` (`bjj-api`, `bjj-frontend`, MongoDB, seeder) | Helm rolling update. Image automation on **dev only**. Stg/prod tags move by PR. |
-| Quality | PR/SHA preview factory on **dev**; Playwright `@acceptance` on ephemeral AKS (`bjjeire-java` `ci-main.yml`) | Functional gate **before** `:main` promote. **No traffic-weighted canary.** |
+| App | Umbrella HelmRelease `bjj-platform` (`bjj-api`, `bjj-frontend`, MongoDB, seeder) | Helm rolling update. Image automation on **dev only**. Stg/prod tags move by PR. |
+| Quality | PR/SHA preview factory on **dev**; Playwright `@acceptance` on ephemeral AKS (`bjj-platform` `ci-main.yml`) | Functional gate **before** `:main` promote. **No traffic-weighted canary.** |
 | Mesh | `REGISTRY_ONLY` egress, STRICT mTLS, **no waypoint**, L4 `AuthorizationPolicy` only | Ingress is L7 (Istio Gateway). East-west is L4 (ztunnel). |
 | Metrics | kube-prometheus-stack on **stg/prod**. **Dev has none** | Alertmanager off. Flux `notification-controller` present, **no Provider/Alert**. |
 
@@ -80,7 +80,7 @@ Client → Cloudflare → (dev: tunnel / stg-prod: CF)
       → HTTPRoute (Git today; Flagger after cutover)
       → ClusterIP Service → pods (ambient / HBONE :15008)
 
-Frontend in-cluster → http://bjj-api.bjjeire-app.svc:8080
+Frontend in-cluster → http://bjj-api.bjj-platform-app.svc:8080
                       (kube L4, not HTTPRoute)
 ```
 
@@ -148,11 +148,11 @@ probes stay Git-owned).
 **North-south** (browser → `api.${CLUSTER_DOMAIN}` / apex / www) **can** be
 canaried today: the Istio Gateway is an L7 Envoy.
 
-**East-west** (`bjj-frontend` → `bjj-api.bjjeire-app.svc`) **cannot**. Flagger’s
+**East-west** (`bjj-frontend` → `bjj-api.bjj-platform-app.svc`) **cannot**. Flagger’s
 apex Service always points at **primary**. During an API canary, the SPA/BFF
 keeps talking to the last good API. Accept that for v1. If product later
 requires in-mesh API canary, that is a **new ADR** to deploy a waypoint for
-`bjjeire-app` — do not sneak it in as a Flagger prerequisite.
+`bjj-platform-app` — do not sneak it in as a Flagger prerequisite.
 
 ### Automated rollback and analysis
 
@@ -169,7 +169,7 @@ Do **not** copy blog thresholds blindly.
 
 | Constraint | Why it bites |
 |---|---|
-| Dev has no Prometheus | Analysis **cannot run** on `aks-bjjeire-dev-sdc-01`. |
+| Dev has no Prometheus | Analysis **cannot run** on `aks-bjj-platform-dev-sdc-01`. |
 | Stg API is **1 replica**, HPA 1–3 | A single 5xx in a 1m window is a large error-rate spike. |
 | `RATE_LIMIT_*` is on (5–30 / 10s) | Loadtester 429s. Query **must** treat 429 as success (not 5xx). |
 | Ambient / Gateway API | Built-in `request-success-rate` / `request-duration` assume sidecar `reporter="destination"`. Use `MetricTemplate` with `reporter="source"`. |
@@ -218,14 +218,14 @@ You already have the split. **Do not create a fourth “platform repo.”** Add
 Flagger as a base package in this GitOps repo.
 
 ```
-bjjeire-terraform-azurerm-aks/            # 1. Infrastructure
+bjj-platform-terraform-azurerm-aks/       # 1. Infrastructure
   main.aks.tf                             # AKS, node pools, WI, OIDC
   environments/{dev,staging,prod}/
 
 bjjeire-terraform-gitops-flux-bootstrap/  # cluster-config / workload-identity-config
                                           # (not this repo)
 
-bjjeire-gitops/                           # 2. Platform + 3. App delivery
+bjj-platform-gitops/                      # 2. Platform + 3. App delivery
   kubernetes/clusters/<cluster>/ks.yaml
   kubernetes/apps/base/
     istio-system/                         # unchanged
@@ -238,15 +238,15 @@ bjjeire-gitops/                           # 2. Platform + 3. App delivery
       loadtester/
       metrics/                            # MetricTemplates
       alerts/                             # AlertProvider
-    bjj-eire/
+    bjj-platform/
       app/                                # HelmRelease, netpol, monitors
   kubernetes/apps/overlays/
-    aks-bjjeire-dev-sdc-01/               # no Flagger
-    aks-bjjeire-stg-sdc-01/               # Flagger + canaries
-    aks-bjjeire-prod-sdc-01/              # Flagger + stricter canaries + manual gate
+    aks-bjj-platform-dev-sdc-01/          # no Flagger
+    aks-bjj-platform-stg-sdc-01/          # Flagger + canaries
+    aks-bjj-platform-prod-sdc-01/         # Flagger + stricter canaries + manual gate
 
-bjjeire-java/                             # app CI
-bjjeire-deploy/                           # umbrella chart (Deployment / HPA)
+bjj-platform/                             # app CI
+bjj-platform-deploy/                      # umbrella chart (Deployment / HPA)
 ```
 
 Ownership after Flagger:
@@ -284,7 +284,7 @@ profile, custom `meshConfig`). Leave the mesh in GitOps.
 What Terraform **should** change is headroom. A canary is a second Deployment.
 
 ```hcl
-# bjjeire-terraform-azurerm-aks / main.aks.tf
+# bjj-platform-terraform-azurerm-aks / main.aks.tf
 # Standard_D2ps_v6 = 2 vCPU / 8Gi. Canary of API (500m/512Mi) + frontend
 # on a 1-node pool will Pending. Raise floor before prod canaries.
 
@@ -423,7 +423,7 @@ spec:
 Enable from **stg** and **prod** overlay `resources:` only:
 
 ```yaml
-# kubernetes/apps/overlays/aks-bjjeire-stg-sdc-01/kustomization.yaml
+# kubernetes/apps/overlays/aks-bjj-platform-stg-sdc-01/kustomization.yaml
 #   - ../../base/flagger
 #   - ../../base/flagger/ks.yaml
 ```
@@ -494,12 +494,12 @@ spec:
 
 ```yaml
 ---
-# kubernetes/apps/overlays/aks-bjjeire-stg-sdc-01/bjj-eire/canary-api.yaml
+# kubernetes/apps/overlays/aks-bjj-platform-stg-sdc-01/bjj-platform/canary-api.yaml
 apiVersion: flagger.app/v1beta1
 kind: Canary
 metadata:
   name: bjj-api
-  namespace: bjjeire-app
+  namespace: bjj-platform-app
 spec:
   provider: gatewayapi:v1
   targetRef:
@@ -555,7 +555,7 @@ spec:
           type: bash
           cmd: >
             curl -fsS -o /dev/null -w "%{http_code}"
-            http://bjj-api-canary.bjjeire-app:8080/actuator/health/readiness
+            http://bjj-api-canary.bjj-platform-app:8080/actuator/health/readiness
             | grep -E '200'
       - name: load-test
         type: rollout
@@ -578,7 +578,7 @@ on this node pool.
 ### 3e. HelmRelease must stop fighting Flagger
 
 ```yaml
-# patch on HelmRelease/bjj-eire (stg/prod overlay)
+# patch on HelmRelease/bjj-platform (stg/prod overlay)
 spec:
   driftDetection:
     mode: enabled
@@ -618,7 +618,7 @@ apiVersion: gateway.networking.k8s.io/v1
 kind: HTTPRoute
 metadata:
   name: bjj-api
-  namespace: bjjeire-app
+  namespace: bjj-platform-app
 spec:
   parentRefs:
     - name: istio-ingressgateway
@@ -649,15 +649,15 @@ as L7 `AuthorizationPolicy` (ADR-0005). Do not apply them.
 | Plane | Source of truth | Drift policy |
 |---|---|---|
 | Azure (AKS, KV, identities, DNS, tunnel) | Terraform state | `terraform plan` in CI |
-| Cluster desired spec | Git (`bjjeire-gitops`) | HelmRelease `driftDetection.mode: enabled`, except istiod/istio-base `warn` |
+| Cluster desired spec | Git (`bjj-platform-gitops`) | HelmRelease `driftDetection.mode: enabled`, except istiod/istio-base `warn` |
 | Traffic weight / primary clone | Flagger status | **Not in Git.** Ignore those fields on the HelmRelease |
 
 One owner per object. If someone `kubectl apply`s an HTTPRoute weight, Flagger
 overwrites it on the next tick; Flux may overwrite Flagger if the static
 HTTPRoute stays in Git.
 
-Break-glass: `flux suspend ks bjj-eire` then
-`flux suspend helmrelease bjj-eire -n bjjeire-app`. Mid-canary freeze: suspend
+Break-glass: `flux suspend ks bjj-platform` then
+`flux suspend helmrelease bjj-platform -n bjj-platform-app`. Mid-canary freeze: suspend
 the Flagger HelmRelease; weights stay where they are.
 
 ### Database schema during canary
@@ -717,15 +717,15 @@ weight, failed checks, phase.
 
 ### Mesh / NetworkPolicy holes (easy to miss)
 
-Mesh-wide `default-deny` plus `allow-ingress-to-bjjeire-app` (ingress SA only)
-plus `allow-bjjeire-app-internal` **will deny** `flagger-loadtester` in
+Mesh-wide `default-deny` plus `allow-ingress-to-bjj-platform-app` (ingress SA only)
+plus `allow-bjj-platform-app-internal` **will deny** `flagger-loadtester` in
 `flagger-system`. Add, in the same PR as the controller:
 
-- `AuthorizationPolicy` allow from namespace `flagger-system` to `bjjeire-app`
+- `AuthorizationPolicy` allow from namespace `flagger-system` to `bjj-platform-app`
   (L4, ports 8080 / 80 / **15008**).
 - Allow `flagger-system` to query Prometheus (today: ingress SA +
   `observability` only).
-- `NetworkPolicy` in `bjjeire-app` allowing from `flagger-system` (default-deny
+- `NetworkPolicy` in `bjj-platform-app` allowing from `flagger-system` (default-deny
   is already on).
 
 Without those, analysis webhooks fail closed and every canary rolls back.
@@ -796,7 +796,7 @@ Copy into the implementing PR. Tick in order.
 - [ ] Confirm on stg:
       `istio_requests_total{reporter="source"}` is non-empty for the Gateway.
 - [ ] AuthorizationPolicy + NetworkPolicy holes for `flagger-system`
-      (bjjeire-app + Prometheus, ports including 15008).
+      (bjj-platform-app + Prometheus, ports including 15008).
 
 **Phase 2 — controller on staging**
 
@@ -812,7 +812,7 @@ Copy into the implementing PR. Tick in order.
 - [ ] Delete Git HTTPRoutes `bjj-frontend-root` and `bjj-frontend-www` in the
       **same** PR as the Canary.
 - [ ] Canary CR for `bjj-frontend`.
-- [ ] Trigger via a stg image-tag PR; watch `kubectl get canary -n bjjeire-app -w`.
+- [ ] Trigger via a stg image-tag PR; watch `kubectl get canary -n bjj-platform-app -w`.
 - [ ] Confirm rollback by forcing 5xx against the canary (once).
 
 **Phase 4 — API canary on staging**
@@ -835,7 +835,7 @@ Copy into the implementing PR. Tick in order.
 - [ ] Staff-cookie A/B (`canary=always`).
 - [ ] Read-only mirroring for selected GETs.
 - [ ] Frontend blue/green only after the node pool holds 3+ Ready nodes.
-- [ ] Waypoint for `bjjeire-app` **only** with a new ADR, if in-mesh API
+- [ ] Waypoint for `bjj-platform-app` **only** with a new ADR, if in-mesh API
       canary becomes a product requirement.
 
 ---

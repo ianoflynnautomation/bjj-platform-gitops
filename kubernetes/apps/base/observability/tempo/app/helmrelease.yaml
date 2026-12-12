@@ -78,7 +78,7 @@ spec:
     # spans at run end; a retried OTLP delivery can land >30s after span end
     # and the default 30s slack silently drops those spans from TraceQL
     # metrics (traces are unaffected). Keep in sync with the local profile
-    # (bjjeire-deploy observability/values/tempo.yaml); review on chart bump.
+    # (bjj-platform-deploy observability/values/tempo.yaml); review on chart bump.
     config: |
         memberlist:
           cluster_label: "{{ .Release.Name }}.{{ .Release.Namespace }}"

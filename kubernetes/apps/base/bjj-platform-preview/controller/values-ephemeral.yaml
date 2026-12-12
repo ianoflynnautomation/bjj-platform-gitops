@@ -1,0 +1,130 @@
+---
+bjj-mongodb:
+  mongodb:
+    # bjj_platform_<env>: keep in step with bjj-api.mongodb.config.database and seeder.mongodb.database.
+    config:
+      database: bjj_platform_preview
+    persistence:
+      enabled: false
+    resources:
+      limits:
+        cpu: 500m
+        memory: 512Mi
+      requests:
+        cpu: 50m
+        memory: 256Mi
+  secrets:
+    mongodbRootPassword:
+      enabled: true
+      create: false
+      name: bjj-mongodb-root-password
+      key: mongodb-password
+
+bjj-api:
+  mongodb:
+    config:
+      database: bjj_platform_preview
+  api:
+    image:
+      repository: ghcr.io/ianoflynnautomation/bjj-platform-api
+      pullPolicy: IfNotPresent
+    imagePullSecrets:
+      - name: ghcr-pull-secret
+    replicaCount: 2
+    jvmOpts: "-XX:MaxRAMPercentage=75.0 -XX:InitialRAMPercentage=50.0"
+    podAnnotations:
+      prometheus.io/scrape: "true"
+      prometheus.io/path: "/metrics"
+      prometheus.io/port: "9464"
+    # Chart defaults leave these empty, and the API refuses to start outside the
+    # local profile until slug, name, public URL, and contact email are set.
+    # Previews run the first organisation's test dataset, so they use that identity.
+    env:
+      BJJPLATFORM_ORGANISATION_SLUG: bjjeire
+      BJJPLATFORM_ORGANISATION_NAME: "BJJ Éire"
+      BJJPLATFORM_ORGANISATION_PUBLICURL: "https://bjjeire.com"
+      BJJPLATFORM_ORGANISATION_CONTACTEMAIL: info@bjjeire.com
+      RATE_LIMIT_ENABLED: "true"
+      RATE_LIMIT_PERMIT_LIMIT: "500"
+      RATE_LIMIT_WINDOW_SECONDS: "10"
+      RATE_LIMIT_REJECTION_STATUS_CODE: "429"
+      READ_ONLY_MODE_ENABLED: "false"
+      OTEL_EXPORTER_OTLP_ENDPOINT: "http://opentelemetry-collector.observability.svc.cluster.local:4318"
+      OTEL_EXPORTER_OTLP_PROTOCOL: "http/protobuf"
+    resources:
+      limits:
+        cpu: 500m
+        memory: 512Mi
+      requests:
+        cpu: 50m
+        memory: 256Mi
+    autoscaling:
+      enabled: false
+  secrets:
+    mongodbRootPassword:
+      enabled: true
+      create: false
+      name: bjj-mongodb-root-password
+      key: mongodb-password
+  ingress:
+    enabled: false
+
+bjj-frontend:
+  frontend:
+    image:
+      repository: ghcr.io/ianoflynnautomation/bjj-platform-frontend
+      pullPolicy: IfNotPresent
+    imagePullSecrets:
+      - name: ghcr-pull-secret
+    replicaCount: 2
+    podSecurityContext:
+      runAsNonRoot: true
+      runAsUser: 101
+      fsGroup: 101
+      seccompProfile:
+        type: RuntimeDefault
+      sysctls:
+        - name: net.ipv4.ip_unprivileged_port_start
+          value: "0"
+    podAnnotations:
+      prometheus.io/scrape: "true"
+      prometheus.io/path: "/metrics"
+      prometheus.io/port: "80"
+    env:
+      NODE_ENV: production
+      PORT: "80"
+      APP_URL: "https://bjjeire.com"
+      APP_ORGANISATION_NAME: "BJJ Éire"
+      APP_CONTACT_EMAIL: info@bjjeire.com
+    resources:
+      limits:
+        cpu: 300m
+        memory: 256Mi
+      requests:
+        cpu: 50m
+        memory: 128Mi
+    autoscaling:
+      enabled: false
+    waitForApi:
+      enabled: true
+  ingress:
+    enabled: false
+
+seeder:
+  enabled: true
+  force: true
+  environment: Development
+  dataset: "test"
+  image:
+    repository: ghcr.io/ianoflynnautomation/bjj-platform-seeder
+    pullPolicy: IfNotPresent
+  imagePullSecrets:
+    - name: ghcr-pull-secret
+  hookPolicy: "post-install,post-upgrade"
+  mongodb:
+    host: bjj-mongodb
+    port: 27017
+    user: admin
+    database: bjj_platform_preview
+    secretName: bjj-mongodb-root-password
+    secretKey: mongodb-password

@@ -25,9 +25,9 @@ jobs:
     uses: ianoflynnautomation/bjj-platform-ci-templates/.github/workflows/flux-local.yml@v1
     with:
       cluster-paths: >-
-        ["kubernetes/clusters/aks-bjjeire-dev-sdc-01",
-         "kubernetes/clusters/aks-bjjeire-stg-sdc-01",
-         "kubernetes/clusters/aks-bjjeire-prod-sdc-01"]
+        ["kubernetes/clusters/aks-bjj-platform-dev-sdc-01",
+         "kubernetes/clusters/aks-bjj-platform-stg-sdc-01",
+         "kubernetes/clusters/aks-bjj-platform-prod-sdc-01"]
       runs-on: ubuntu-24.04
       test-timeout-minutes: 15
       diff-timeout-minutes: 10

@@ -1,4 +1,4 @@
-# BJJ Éire GitOps
+# BJJ Platform GitOps
 
 [![Flux CD](https://img.shields.io/badge/Flux_CD-v2.9-blue?logo=flux&logoColor=white)](https://fluxcd.io/)
 [![AKS](https://img.shields.io/badge/Azure-AKS-0078D4?logo=microsoftazure&logoColor=white)](https://learn.microsoft.com/azure/aks/)
@@ -7,7 +7,7 @@
 [![Renovate](https://img.shields.io/badge/deps-Renovate-1A1F6C?logo=renovatebot&logoColor=white)](https://docs.renovatebot.com/)
 [![CI](https://img.shields.io/badge/CI-manifest_validation-success)](.github/workflows/manifest-validation.yaml)
 
-Declarative GitOps for the **BJJ Éire** platform on **Azure Kubernetes Service**, continuously reconciled by **Flux CD v2**.
+Declarative GitOps for the **BJJ Platform** on **Azure Kubernetes Service**, continuously reconciled by **Flux CD v2**.
 
 If you are new here: read this page, then [Architecture](docs/architecture.md) → [Deploy](docs/deploy.md) → [Releases](docs/releases.md). Day-two ops live in [Operations](docs/operations.md).
 
@@ -49,9 +49,9 @@ This repository is the **source of truth** for cluster application state:
 
 | Environment | Cluster overlay | Image tags | Chart pin | Notes |
 |-------------|-----------------|------------|-----------|--------|
-| **dev** | `aks-bjjeire-dev-sdc-01` | Flux Image Automation (`$imagepolicy`) | Per-overlay OCI tag | Cost-trimmed (observability mostly off); Cloudflare Tunnel ingress |
-| **stg** | `aks-bjjeire-stg-sdc-01` | Manual / promotion PR | Per-overlay OCI tag | Full-ish platform stack; promotion review |
-| **prod** | `aks-bjjeire-prod-sdc-01` | Manual / promotion PR | Per-overlay OCI tag | Production; required review; some cost gates (e.g. Tempo) |
+| **dev** | `aks-bjj-platform-dev-sdc-01` | Flux Image Automation (`$imagepolicy`) | Per-overlay OCI tag | Cost-trimmed (observability mostly off); Cloudflare Tunnel ingress |
+| **stg** | `aks-bjj-platform-stg-sdc-01` | Manual / promotion PR | Per-overlay OCI tag | Full-ish platform stack; promotion review |
+| **prod** | `aks-bjj-platform-prod-sdc-01` | Manual / promotion PR | Per-overlay OCI tag | Production; required review; some cost gates (e.g. Tempo) |
 
 Bootstrap path per cluster: `kubernetes/clusters/<cluster-name>/`.
 
@@ -63,8 +63,8 @@ Bootstrap path per cluster: `kubernetes/clusters/<cluster-name>/`.
 kubernetes/
 ├── apps/
 │   ├── base/                 # Shared, env-agnostic manifests
-│   │   ├── bjj-eire/         # Long-lived app (umbrella Helm chart + image automation)
-│   │   ├── bjj-eire-preview/ # Dev-only PR/SHA ephemeral env factory
+│   │   ├── bjj-platform/         # Long-lived app (umbrella Helm chart + image automation)
+│   │   ├── bjj-platform-preview/ # Dev-only PR/SHA ephemeral env factory
 │   │   ├── istio-system/     # Control plane, ztunnel, policies, Gateway API
 │   │   ├── istio-ingress/    # Gateway API Gateway + HTTP redirect
 │   │   ├── istio-egress/     # ServiceEntry whitelist (REGISTRY_ONLY)
@@ -75,9 +75,9 @@ kubernetes/
 │   │   ├── kyverno/
 │   │   └── flux-system/      # Helm/OCI sources, Flux extras
 │   └── overlays/
-│       ├── aks-bjjeire-dev-sdc-01/
-│       ├── aks-bjjeire-stg-sdc-01/
-│       └── aks-bjjeire-prod-sdc-01/
+│       ├── aks-bjj-platform-dev-sdc-01/
+│       ├── aks-bjj-platform-stg-sdc-01/
+│       └── aks-bjj-platform-prod-sdc-01/
 └── clusters/                 # Flux entrypoint per cluster (apps Kustomization)
 
 docs/                         # Human onboarding & ops guides (this set)
@@ -115,7 +115,7 @@ extension — see [docs/diagrams/](docs/diagrams/).
 - **Ingress**: Kubernetes **Gateway API** in `istio-ingress`; TLS via cert-manager + Let’s Encrypt (DNS-01 / Cloudflare).
 - **Egress**: `REGISTRY_ONLY` — external hosts need a `ServiceEntry`.
 - **Secrets**: External Secrets Operator → Azure Key Vault (Workload Identity).
-- **App**: `bjj-eire` umbrella chart from `oci://ghcr.io/ianoflynnautomation/bjj-eire`.
+- **App**: `bjj-platform` umbrella chart from `oci://ghcr.io/ianoflynnautomation/bjj-platform`.
 
 Full diagram, dependency chain, and variable substitution: **[docs/architecture.md](docs/architecture.md)**.
 
@@ -128,8 +128,8 @@ Full diagram, dependency chain, and variable substitution: **[docs/architecture.
 | [Architecture](docs/architecture.md) | Stack, base/overlay, deps, mesh, variables |
 | [Decisions (ADRs)](docs/adr/) | *Why* it is built this way — ambient mesh, REGISTRY_ONLY egress, dev-only previews, cost gating |
 | [Diagrams](docs/diagrams/) | Editable `architecture.drawio.svg` |
-| [bjj-eire](docs/bjj-eire.md) | Long-lived app: HelmRelease, routes, secrets, netpols, image automation |
-| [bjj-eire-preview](docs/bjj-eire-preview.md) | Dev-only PR/SHA test factory (ResourceSet, Kyverno, ARC) |
+| [bjj-platform](docs/bjj-platform.md) | Long-lived app: HelmRelease, routes, secrets, netpols, image automation |
+| [bjj-platform-preview](docs/bjj-platform-preview.md) | Dev-only PR/SHA test factory (ResourceSet, Kyverno, ARC) |
 | [Deploy](docs/deploy.md) | Local validation, bootstrap, applying changes |
 | [Releases](docs/releases.md) | Helm/OCI charts, image automation, promotion, Renovate |
 | [Operations](docs/operations.md) | Flux commands, debug, common failures, rollback |
